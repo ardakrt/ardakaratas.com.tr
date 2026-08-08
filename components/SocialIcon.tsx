@@ -5,12 +5,14 @@ interface SocialIconProps {
   href: string;
   icon: LucideIcon | React.ComponentType<any>;
   label: string;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
-export const SocialIcon: React.FC<SocialIconProps> = ({ href, icon: Icon, label }) => {
+export const SocialIcon: React.FC<SocialIconProps> = ({ href, icon: Icon, label, onClick }) => {
   return (
     <a
       href={href}
+      onClick={onClick}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}

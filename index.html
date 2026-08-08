@@ -1,14 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arda Karataş</title>
-    <meta name="description" content="Personal website of Arda Karataş" />
+    
+    <!-- Primary Meta Tags -->
+    <title>Arda Karataş — Personal Website & Digital Card</title>
+    <meta name="title" content="Arda Karataş — Personal Website & Digital Card" />
+    <meta name="description" content="Arda Karataş'ın kişisel web sitesi ve dijital kartviziti. Projeler, iletişim kanalları ve sosyal medya hesapları. / Personal website and digital card of Arda Karataş." />
+    <meta name="keywords" content="Arda Karataş, Arda Karatas, Keeper, Software Engineer, Developer, Portfolio, Digital Card, Web Developer" />
+    <meta name="author" content="Arda Karataş" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://ardakaratas.com.tr/" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ardakaratas.com.tr/" />
+    <meta property="og:title" content="Arda Karataş — Personal Website & Digital Card" />
+    <meta property="og:description" content="Arda Karataş'ın kişisel web sitesi ve dijital kartviziti. Projeler ve iletişim kanalları." />
+    <meta property="og:image" content="https://ardakaratas.com.tr/og-image.png" />
+    <meta property="og:site_name" content="Arda Karataş" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://ardakaratas.com.tr/" />
+    <meta name="twitter:title" content="Arda Karataş — Personal Website & Digital Card" />
+    <meta name="twitter:description" content="Arda Karataş'ın kişisel web sitesi ve dijital kartviziti." />
+    <meta name="twitter:image" content="https://ardakaratas.com.tr/og-image.png" />
+    <meta name="twitter:creator" content="@ardkaratas" />
+
+    <!-- JSON-LD Structured Data for Search Engines -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Arda Karataş",
+      "url": "https://ardakaratas.com.tr",
+      "sameAs": [
+        "https://x.com/ardkaratas",
+        "https://www.instagram.com/ardkaratas/",
+        "https://www.linkedin.com/in/arda-karata%C5%9F-974782258/",
+        "https://t.me/ardakrt",
+        "https://github.com/ardakrt"
+      ],
+      "jobTitle": "Software Engineer",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Keeper"
+      }
+    }
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
-        darkMode: 'class', // Changed to 'class' for manual toggling
+        darkMode: 'class',
         theme: {
           extend: {
             fontFamily: {
@@ -23,7 +78,6 @@
       }
     </script>
     <style>
-      /* Smooth scrolling and basic font setup */
       html {
         scroll-behavior: smooth;
       }
@@ -32,20 +86,21 @@
         -moz-osx-font-smoothing: grayscale;
       }
     </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
-</head>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "react/": "https://aistudiocdn.com/react@^19.2.0/",
+        "react": "https://aistudiocdn.com/react@^19.2.0",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+        "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
+      }
+    }
+    </script>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
   <body class="bg-white dark:bg-black text-black dark:text-white transition-colors duration-300">
     <div id="root"></div>
-  <script type="module" src="/index.tsx"></script>
-</body>
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>

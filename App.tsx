@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Instagram, Linkedin, Github, Mail, Moon, Sun, ArrowUpRight, Lock } from 'lucide-react';
+import { Instagram, Linkedin, Github, Mail, Moon, Sun, ArrowUpRight, Lock, Star, CheckCircle2 } from 'lucide-react';
+import { SegmentedControl } from './components/SegmentedControl';
 
 // --- TYPES ---
 type Language = 'tr' | 'en';
@@ -18,37 +19,33 @@ interface SocialLink {
   icon: React.ElementType;
 }
 
-interface NotificationState {
-  show: boolean;
-  platform: string;
-  icon: React.ElementType | null;
-  message: string;
-}
-
 // --- DICTIONARY ---
 const DICTIONARY = {
   tr: {
     projects: "Projeler",
-    keeperDesc: "Geliştirme Aşamasında",
+    contact: "İletişim",
+    completed: "Tamamlandı",
+    inDevelopment: "Geliştirme Aşamasında",
+    copiedEmail: "E-posta adresi kopyalandı!",
+    emailLabel: "E-posta",
+    quickConnect: "Hızlı İletişim Kanalları",
     toggleTheme: "Temayı Değiştir",
-    toggleLang: "Dili Değiştir",
-    redirecting: "Yönlendiriliyor...",
-    copied: "Kopyalandı",
-    copyEmail: "E-posta Kopyala"
+    toggleLang: "Dili Değiştir"
   },
   en: {
     projects: "Projects",
-    keeperDesc: "In Development",
+    contact: "Contact",
+    completed: "Completed",
+    inDevelopment: "In Development",
+    copiedEmail: "Email address copied to clipboard!",
+    emailLabel: "Email",
+    quickConnect: "Quick Contact Channels",
     toggleTheme: "Toggle Theme",
-    toggleLang: "Switch Language",
-    redirecting: "Redirecting...",
-    copied: "Copied to clipboard",
-    copyEmail: "Copy Email"
+    toggleLang: "Switch Language"
   }
 };
 
 // --- CUSTOM ICONS ---
-// Not: Bu ikonlar "fill" (dolgu) kullanır, stroke değil.
 const XIcon = ({ size = 24, className, ...props }: { size?: number | string, className?: string, [key: string]: any }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none" className={className} {...props}>
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -67,12 +64,10 @@ const SocialIcon: React.FC<{
   href: string;
   icon: React.ElementType;
   label: string;
-  onClick: (e: React.MouseEvent) => void;
-}> = ({ href, icon: Icon, label, onClick }) => {
+}> = ({ href, icon: Icon, label }) => {
   return (
     <a
       href={href}
-      onClick={onClick}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
@@ -137,21 +132,36 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
 export default function App() {
   // State
   const [theme, setTheme] = useState<Theme>('dark');
-  const [lang, setLang] = useState<Language>('tr');
-  const [time, setTime] = useState<string>("");
-  const [mounted, setMounted] = useState(false);
-  const [notification, setNotification] = useState<NotificationState>({
-    show: false,
-    platform: '',
-    icon: null,
-    message: ''
+  const [lang, setLang] = useState<Language>(() => {
+    if (typeof window === 'undefined') return 'tr';
+    const saved = localStorage.getItem('user_lang');
+    if (saved === 'tr' || saved === 'en') return saved as Language;
+
+    const browserLangs = [
+      navigator.language,
+      ...(navigator.languages || [])
+    ].filter(Boolean);
+
+    for (const l of browserLangs) {
+      const lower = l.toLowerCase();
+      if (lower.startsWith('tr')) return 'tr';
+    }
+    return 'tr';
   });
+  
+  const [version, setVersion] = useState<string>("v1.0.0");
+  const [stars, setStars] = useState<number | null>(null);
+  const [copiedToast, setCopiedToast] = useState(false);
+  const [activeTab, setActiveTab] = useState<'projects' | 'contact'>('projects');
   
   const t = DICTIONARY[lang];
   const isDark = theme === 'dark';
 
-  // Helper: Render edilen ikon bileşeni
-  const NotificationIcon = notification.icon;
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText('ardakaratasmail@gmail.com');
+    setCopiedToast(true);
+    setTimeout(() => setCopiedToast(false), 2500);
+  };
 
   // Colors for badge dynamic styling
   const badgeColor = isDark ? "white" : "black";
@@ -160,17 +170,42 @@ export default function App() {
   const badgeHoverBg = isDark ? "rgba(255, 255, 255, 0.15)" : "rgba(0, 0, 0, 0.1)";
 
   const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  const toggleLang = () => setLang(prev => prev === 'tr' ? 'en' : 'tr');
+  const toggleLang = () => setLang(prev => {
+    const next = prev === 'tr' ? 'en' : 'tr';
+    localStorage.setItem('user_lang', next);
+    return next;
+  });
 
   useEffect(() => {
-    setMounted(true);
-    const updateTime = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString('tr-TR', { hour12: false }));
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    // GitHub API: Son sürüm / etiketi çek
+    fetch('https://api.github.com/repos/ardakrt/ardakaratas.com.tr/releases/latest')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data && data.tag_name) {
+          setVersion(data.tag_name.startsWith('v') ? data.tag_name : `v${data.tag_name}`);
+        } else {
+          fetch('https://api.github.com/repos/ardakrt/ardakaratas.com.tr/tags')
+            .then(res => res.ok ? res.json() : null)
+            .then(tags => {
+              if (tags && tags.length > 0 && tags[0].name) {
+                const tagName = tags[0].name;
+                setVersion(tagName.startsWith('v') ? tagName : `v${tagName}`);
+              }
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    // GitHub API: Repo yıldız sayısını çek
+    fetch('https://api.github.com/repos/ardakrt/ardakaratas.com.tr')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data && typeof data.stargazers_count === 'number') {
+          setStars(data.stargazers_count);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -182,49 +217,27 @@ export default function App() {
     }
   }, [theme]);
 
-  const handleSocialClick = (e: React.MouseEvent, platform: string, url: string, Icon: React.ElementType) => {
-    e.preventDefault(); 
-
-    const isEmail = platform === 'Email';
-    
-    setNotification({
-      show: true,
-      platform: platform,
-      icon: Icon,
-      message: isEmail ? t.copied : t.redirecting
-    });
-
-    if (isEmail) {
-      const emailAddress = url.replace('mailto:', '');
-      navigator.clipboard.writeText(emailAddress);
-      
-      setTimeout(() => {
-        setNotification(prev => ({ ...prev, show: false }));
-      }, 800);
-    } else {
-      setTimeout(() => {
-        window.open(url, '_blank');
-        setNotification(prev => ({ ...prev, show: false }));
-      }, 2000);
-    }
-  };
-
   const socialLinks: SocialLink[] = [
     { platform: 'X', url: 'https://x.com/ardkaratas', icon: XIcon },
     { platform: 'Instagram', url: 'https://www.instagram.com/ardkaratas/', icon: Instagram },
     { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/arda-karata%C5%9F-974782258/', icon: Linkedin },
     { platform: 'Telegram', url: 'https://t.me/ardakrt', icon: TelegramIcon },
     { platform: 'GitHub', url: 'https://github.com/ardakrt', icon: Github },
-    { platform: 'Email', url: 'mailto:ardakaratasmail@gmail.com', icon: Mail },
   ];
 
   const projects: Project[] = [
     {
       name: 'Keeper',
-      description: t.keeperDesc,
-      url: 'https://keeper.ardakaratas.com.tr',
+      description: t.completed,
+      url: 'https://github.com/ardakrt/keepermobil',
       isPrivate: false,
-    }
+    },
+    {
+      name: 'strmly-player',
+      description: t.inDevelopment,
+      url: 'https://github.com/ardakrt/strmly-player',
+      isPrivate: false,
+    },
   ];
 
   return (
@@ -248,6 +261,7 @@ export default function App() {
           position: fixed; bottom: 1.5rem; right: 1.5rem;
           text-decoration: none; padding: 8px 16px;
           font-size: 0.8rem; font-weight: 500;
+          display: inline-flex; align-items: center; gap: 6px;
           backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
           border-radius: 999px;
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -260,74 +274,29 @@ export default function App() {
           background: ${badgeHoverBg}; 
           transform: scale(1.05); 
         }
-        .badge span {
+        .badge span.sparkle {
           width: 25px; height: 25px; position: absolute; top: -12px; right: -2px;
           transform: rotate(-20deg); filter: blur(0.5px); opacity: 0; transition: opacity 0.3s;
+          pointer-events: none;
         }
-        .badge:hover span { opacity: 1; }
-        .badge span:before {
+        .badge:hover span.sparkle { opacity: 1; }
+        .badge span.sparkle:before {
           content: ""; position: absolute; width: 1px; height: 100%; left: 12px;
           background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8), transparent);
           animation: rotate 3s linear infinite;
         }
-        .badge span:after {
+        .badge span.sparkle:after {
           content: ""; position: absolute; width: 100%; height: 1px; top: 12px;
           background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.8), transparent);
           animation: rotate 3s linear infinite;
         }
+
         @keyframes rotate {
           0% { transform: rotate(0deg) scale(0.8); opacity: 0; }
           50% { transform: rotate(180deg) scale(1.2); opacity: 1; }
           100% { transform: rotate(360deg) scale(0.8); opacity: 0; }
         }
       `}</style>
-
-      {/* --- TAILWIND TOAST NOTIFICATION --- */}
-      <div 
-        className={`
-          fixed top-24 right-6 z-[100] 
-          flex items-center gap-4 p-4 pr-6 rounded-2xl
-          shadow-2xl backdrop-blur-xl border
-          transition-all duration-500 ease-[cubic-bezier(0.68,-0.55,0.265,1.55)]
-          ${notification.show ? 'translate-x-0 opacity-100' : 'translate-x-[120%] opacity-0'}
-
-          /* Light Mode Styles */
-          bg-white/80 border-gray-200/60 text-gray-900
-
-          /* Dark Mode Styles */
-          dark:bg-neutral-900/80 dark:border-white/10 dark:text-white
-        `}
-      >
-        {/* Icon Box */}
-        <div className={`
-          flex items-center justify-center w-10 h-10 rounded-full shrink-0
-          shadow-sm
-          bg-gray-100 
-          dark:bg-white/10 
-        `}>
-           {/* DÜZELTME: ClassName yerine 'style' prop'u kullanarak rengi zorluyoruz.
-              Bu sayede SVG'nin stroke veya fill kullanması fark etmeksizin renk değişir.
-           */}
-           {NotificationIcon && (
-             <NotificationIcon 
-               size={20} 
-               style={{ 
-                 color: isDark ? '#ffffff' : '#374151' /* Koyu modda beyaz, açıkta koyu gri (gray-700) */
-               }}
-             />
-           )}
-        </div>
-
-        {/* Text Content */}
-        <div className="flex flex-col">
-          <span className="text-sm font-bold tracking-wide text-gray-900 dark:text-white">
-            {notification.platform}
-          </span>
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-            {notification.message}
-          </span>
-        </div>
-      </div>
 
       {/* Dark Mode Background */}
       <div 
@@ -341,30 +310,35 @@ export default function App() {
         style={{ background: "radial-gradient(125% 125% at 50% 10%, #fff 40%, #475569 100%)" }} 
       />
 
-      {/* Top-Left Widget */}
-      <div className="absolute top-6 left-6 z-20 animate-in fade-in slide-in-from-top-4 duration-700">
-        <span className="text-xs font-medium tracking-wider text-neutral-500 dark:text-neutral-500">
-          Ankara, TR • {mounted && time ? time : '--:--:--'}
-        </span>
-      </div>
-
       {/* Main Content */}
       <main className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-6 py-12 selection:bg-neutral-500/30 selection:text-inherit">
         
         {/* Top Navigation */}
-        <nav className="absolute top-6 right-6 flex items-center gap-4 animate-in fade-in slide-in-from-top-4 duration-700">
-          <button onClick={toggleLang} className="text-xs font-medium tracking-widest text-neutral-500 hover:text-black dark:hover:text-white transition-colors">
-            {lang === 'tr' ? 'EN' : 'TR'}
-          </button>
-          <div className="w-px h-3 bg-neutral-300 dark:bg-neutral-800" />
-          <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50 transition-colors text-neutral-500 hover:text-black dark:hover:text-white">
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
+        <nav className="absolute top-6 right-6 flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-700">
+          <SegmentedControl<Language>
+            options={[
+              { value: 'tr', label: 'TR' },
+              { value: 'en', label: 'EN' },
+            ]}
+            value={lang}
+            onChange={(val) => {
+              setLang(val);
+              localStorage.setItem('user_lang', val);
+            }}
+          />
+          <SegmentedControl<Theme>
+            options={[
+              { value: 'light', label: <Sun size={13} /> },
+              { value: 'dark', label: <Moon size={13} /> },
+            ]}
+            value={theme}
+            onChange={(val) => setTheme(val)}
+          />
         </nav>
 
         <div className="w-full max-w-lg flex flex-col items-center">
           
-          <header className="mb-10 text-center w-full">
+          <header className="mb-10 text-center w-full flex flex-col items-center">
             <h1 className="
               text-4xl md:text-5xl font-semibold tracking-tight mb-4 pb-2
               text-transparent bg-clip-text
@@ -382,7 +356,6 @@ export default function App() {
                   href={link.url}
                   icon={link.icon}
                   label={link.platform}
-                  onClick={(e) => handleSocialClick(e, link.platform, link.url, link.icon)}
                 />
               ))}
             </div>
@@ -391,31 +364,107 @@ export default function App() {
           <div className="w-12 h-px bg-neutral-300 dark:bg-neutral-800 my-8 opacity-50 animate-in fade-in zoom-in-95 duration-1000 delay-500 fill-mode-backwards" />
 
           <section className="w-full">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.25em] text-neutral-900 dark:text-neutral-100 mb-8 text-center opacity-90 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-700 fill-mode-backwards">
-              {t.projects}
-            </h2>
-            
-            <div className="flex flex-col gap-4">
-              {projects.map((project, index) => (
-                <div 
-                  key={project.name} 
-                  className="animate-in fade-in slide-in-from-bottom-4 duration-1000 fill-mode-backwards"
-                  style={{ animationDelay: `${900 + (index * 150)}ms` }}
-                >
-                  <ProjectCard project={project} />
-                </div>
-              ))}
+            {/* Section Switcher: PROJELER | İLETİŞİM */}
+            <div className="flex justify-center mb-8 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-700 fill-mode-backwards">
+              <SegmentedControl<'projects' | 'contact'>
+                options={[
+                  { value: 'projects', label: t.projects },
+                  { value: 'contact', label: t.contact },
+                ]}
+                value={activeTab}
+                onChange={(val) => setActiveTab(val)}
+              />
             </div>
+
+            {/* Tab Content */}
+            {activeTab === 'projects' ? (
+              <div className="flex flex-col gap-4">
+                {projects.map((project, index) => (
+                  <div 
+                    key={project.name} 
+                    className="animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-backwards"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <ProjectCard project={project} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="animate-in fade-in duration-500">
+                {/* Minimalist Single-Line Contact Card inside Border */}
+                <div className="group relative w-full rounded-xl border bg-white dark:bg-black px-5 py-4 border-neutral-200 dark:border-neutral-800 transition-all duration-300 hover:border-neutral-300 dark:hover:border-neutral-700">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-sm font-mono font-medium text-neutral-900 dark:text-neutral-100 selection:bg-neutral-500/30">
+                      ardakaratasmail@gmail.com
+                    </span>
+
+                    <div className="flex items-center gap-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="font-semibold text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white transition-colors flex items-center gap-1 cursor-pointer outline-none"
+                      >
+                        {copiedToast ? (
+                          <span className="text-emerald-500 dark:text-emerald-400 flex items-center gap-1">
+                            <CheckCircle2 size={13} />
+                            {lang === 'tr' ? 'Kopyalandı' : 'Copied'}
+                          </span>
+                        ) : (
+                          <span>{lang === 'tr' ? 'Kopyala' : 'Copy'}</span>
+                        )}
+                      </button>
+
+                      <div className="w-px h-3 bg-neutral-300 dark:bg-neutral-800" />
+
+                      <a
+                        href="mailto:ardakaratasmail@gmail.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white transition-colors flex items-center gap-1"
+                        title={lang === 'tr' ? 'E-posta Gönder' : 'Send Mail'}
+                      >
+                        <span>{lang === 'tr' ? 'Gönder' : 'Send'}</span>
+                        <ArrowUpRight size={13} />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
         
         </div>
       </main>
 
       {/* Bottom-Right Badge */}
-      <a href="https://github.com/ardakaratas" target="_blank" rel="noopener noreferrer" className="badge">
-        v1.0
-        <span></span>
+      <a 
+        href="https://github.com/ardakrt/ardakaratas.com.tr" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        className="badge group"
+        title="View on GitHub"
+      >
+        <Star size={14} className="fill-amber-400 text-amber-400 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
+        {stars !== null && stars > 0 && <span className="opacity-80">{stars}</span>}
+        <span>{version}</span>
+        <span className="sparkle"></span>
       </a>
+
+      {/* Toast Notification for Email Copy */}
+      <div 
+        className={`
+          fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] 
+          flex items-center gap-2.5 px-4 py-2 rounded-full
+          shadow-2xl backdrop-blur-xl border
+          transition-all duration-300 ease-out
+          ${copiedToast ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 pointer-events-none'}
+          bg-neutral-900/90 border-neutral-700 text-white text-xs font-medium
+          dark:bg-white/90 dark:border-neutral-200 dark:text-black
+        `}
+      >
+        <CheckCircle2 size={15} className="text-emerald-400 dark:text-emerald-600" />
+        <span>{t.copiedEmail}</span>
+      </div>
     </div>
   );
 }

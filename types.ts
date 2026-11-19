@@ -1,15 +1,44 @@
-import { LucideIcon } from 'lucide-react';
-import { ComponentType } from 'react';
+import type { ComponentType } from 'react';
+import type { LucideIcon } from 'lucide-react';
+
+export type Language = 'tr' | 'en';
+export type Theme = 'dark' | 'light';
+export type TabId = 'overview' | 'projects' | 'contact';
+export type ProjectCategory = 'all' | 'desktop' | 'web-mobile';
+
+export interface LocalizedText {
+  tr: string;
+  en: string;
+}
 
 export interface SocialLink {
   platform: string;
+  handle: string;
   url: string;
-  icon: LucideIcon | ComponentType<any>;
+  icon: LucideIcon | ComponentType<{ size?: number | string; className?: string }>;
 }
 
 export interface Project {
+  id: string;
+  repo?: string;
   name: string;
-  description: string;
-  url?: string;
+  tagline: LocalizedText;
+  description: LocalizedText;
+  status: LocalizedText;
+  category: Exclude<ProjectCategory, 'all'>;
+  tags: string[];
+  url: string;
+  featured?: boolean;
   isPrivate?: boolean;
+}
+
+export interface CommandItem {
+  id: string;
+  label: string;
+  hint?: string;
+  group: string;
+  keywords?: string[];
+  external?: boolean;
+  icon: ComponentType<{ size?: number; className?: string }>;
+  action: () => void;
 }

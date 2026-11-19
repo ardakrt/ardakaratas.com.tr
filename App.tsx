@@ -207,7 +207,7 @@ export default function App() {
   }, [handleCopyEmail, handleCopyLink, lang, t, theme]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-white dark:bg-black text-black dark:text-white transition-colors duration-300 selection:bg-neutral-500/30 selection:text-inherit">
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-white dark:bg-black text-black dark:text-white transition-colors duration-300 selection:bg-neutral-500/30 selection:text-inherit">
       {/* Dark Mode Background */}
       <div
         aria-hidden="true"
@@ -261,7 +261,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 mx-auto w-full max-w-4xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14">
+      <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 pt-10 pb-7 sm:px-8 sm:pt-14">
         {/* Hero / Identity */}
         <section className="animate-blur-in">
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-slate-950 via-slate-800 to-slate-600 dark:from-white dark:via-neutral-100 dark:to-neutral-400">
@@ -467,18 +467,20 @@ export default function App() {
         )}
 
         {/* Footer */}
-        <footer className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-slate-300/60 dark:border-white/[0.08] pt-6 text-[11px] font-mono text-slate-600 dark:text-neutral-500 sm:flex-row sm:items-center">
-          <span>{PROFILE.domain}</span>
-          <a
-            href="https://github.com/ardakrt/ardakaratas.com.tr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-slate-950 dark:hover:text-neutral-200 transition-colors"
-          >
-            <span>{t.openRepo}</span>
-            <ArrowUpRight size={12} />
-          </a>
-        </footer>
+        <div className="mt-auto pt-14">
+          <footer className="flex flex-col items-start justify-between gap-3 border-t border-slate-300/60 dark:border-white/[0.08] pt-6 text-[11px] font-mono text-slate-600 dark:text-neutral-500 sm:flex-row sm:items-center">
+            <span>{PROFILE.domain}</span>
+            <a
+              href="https://github.com/ardakrt/ardakaratas.com.tr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-slate-950 dark:hover:text-neutral-200 transition-colors"
+            >
+              <span>{t.openRepo}</span>
+              <ArrowUpRight size={12} />
+            </a>
+          </footer>
+        </div>
       </main>
 
       {/* Command Palette */}

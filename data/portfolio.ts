@@ -103,6 +103,23 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 export const PROJECTS: Project[] = [
   {
+    id: 'linkten',
+    name: 'Linkten',
+    tagline: {
+      tr: 'Video, Ses ve Fotoğraf İndirme Aracı',
+      en: 'Video, Audio & Photo Downloader',
+    },
+    description: {
+      tr: 'Linki bırak, dosyanı al. Video, müzik, fotoğraf ve çalma listeleri için hızlı indirme seçenekleri sunan web uygulaması.',
+      en: 'Drop the link, get your file. A web app offering fast download options for videos, music, photos, and playlists.',
+    },
+    status: { tr: 'Yayında', en: 'Live' },
+    category: 'web-mobile',
+    tags: ['Web App', 'Video & Audio', 'linkten.app'],
+    url: 'https://linkten.app',
+    featured: true,
+  },
+  {
     id: 'authly',
     repo: 'ardakrt/authly',
     name: 'Authly',

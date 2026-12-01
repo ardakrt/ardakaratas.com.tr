@@ -175,7 +175,7 @@ export default function App() {
         group: t.projects,
         keywords: proj.tags,
         external: true,
-        icon: FolderGit2,
+        icon: proj.repo ? FolderGit2 : Globe,
         action: () => window.open(proj.url, '_blank', 'noopener,noreferrer'),
       })),
       {

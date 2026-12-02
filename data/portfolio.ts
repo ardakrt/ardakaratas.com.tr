@@ -155,22 +155,4 @@ export const PROJECTS: Project[] = [
     url: 'https://github.com/ardakrt/strmly-player',
     featured: true,
   },
-  {
-    id: 'akis',
-    repo: 'ardakrt/akis',
-    name: 'Akış',
-    tagline: {
-      tr: 'Self-Hosted Kişisel Medya Paneli',
-      en: 'Self-Hosted Personal Media Panel',
-    },
-    description: {
-      tr: 'YouTube, X, TikTok ve Instagram üzerinden video ve ses indirmelerini tek bir sade web panelinde toplayan araç.',
-      en: 'Self-hosted web panel consolidating video and audio downloads across YouTube, X, TikTok, and Instagram.',
-    },
-    status: { tr: 'Aktif', en: 'Active' },
-    category: 'web-mobile',
-    tags: ['Python', 'Self-Hosted', 'Web UI'],
-    url: 'https://github.com/ardakrt/akis',
-    featured: true,
-  },
 ];

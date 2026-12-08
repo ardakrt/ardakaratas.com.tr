@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /melek
 Allow: /
 
 Sitemap: https://ardakaratas.com.tr/sitemap.xml

@@ -1,4 +1,4 @@
-import{P as ql}from"./index-BENEY3B4.js";/**
+import{P as ql}from"./index-DDOyFTtV.js";/**
  * @license
  * Copyright 2010-2025 Three.js Authors
  * SPDX-License-Identifier: MIT

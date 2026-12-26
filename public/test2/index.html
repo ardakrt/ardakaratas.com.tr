@@ -10,26 +10,28 @@
   <meta property="og:url" content="https://ardakaratas.com.tr/test2/"/>
   <meta property="og:title" content="Arda Karataş"/>
   <meta property="og:description" content="Kendim için uygulamalar yazıyorum. Belki senin de işine yarar."/>
-  <meta property="og:image" content="https://ardakaratas.com.tr/test2/arda-masa-v1.png"/>
+  <meta property="og:image" content="https://ardakaratas.com.tr/test2/arda-masa-v2.png"/>
   <meta property="og:image:type" content="image/png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content="Arda Karataş’ın avatarı, Linkten, Authly, Strmly Player ve FiyatVer simgeleri ile çift monitörlü çalışma masası."/>
+  <meta property="og:image:alt" content="Arda Karataş’ın avatarı ve çift monitörlü çalışma masası. Sol ekranda kişisel sitesi, sağ ekranda Linkten açık."/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Arda Karataş"/>
   <meta name="twitter:description" content="Kendim için uygulamalar yazıyorum. Belki senin de işine yarar."/>
-  <meta name="twitter:image" content="https://ardakaratas.com.tr/test2/arda-masa-v1.png"/>
-  <meta name="twitter:image:alt" content="Arda Karataş’ın avatarı, Linkten, Authly, Strmly Player ve FiyatVer simgeleri ile çift monitörlü çalışma masası."/>
+  <meta name="twitter:image" content="https://ardakaratas.com.tr/test2/arda-masa-v2.png"/>
+  <meta name="twitter:image:alt" content="Arda Karataş’ın avatarı ve çift monitörlü çalışma masası. Sol ekranda kişisel sitesi, sağ ekranda Linkten açık."/>
   <link rel="icon" type="image/svg+xml" href="/test2/favicon.svg"/>
   <title>Arda Karataş</title>
   <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('desk2-theme')!=='light')}catch{}</script>
   <script>
     const poster=document.createElement('link');
     poster.rel='preload';poster.as='image';
-    poster.href='/test2/desk-'+(document.documentElement.classList.contains('dark')?'dark':'light')+'.png';
+    let lang=navigator.languages.some(l=>l.toLowerCase().startsWith('tr'))?'tr':'en';
+    try{lang=localStorage.getItem('desk2-lang')||lang}catch{}
+    poster.href='/test2/desk-'+(lang==='en'?'en-':'')+(document.documentElement.classList.contains('dark')?'dark':'light')+'.png';
     document.head.append(poster);
   </script>
-  <script type="module" crossorigin src="/test2/assets/index-DDOyFTtV.js"></script>
+  <script type="module" crossorigin src="/test2/assets/index-C9R-mthH.js"></script>
   <link rel="stylesheet" crossorigin href="/test2/assets/index-CeXf28NE.css">
 </head>
 <body>

@@ -1,6 +1,6 @@
 # Arda Karataş
 
-[ardakaratas.com.tr](https://ardakaratas.com.tr/) ana sayfası bu projeden derlenir. `public/test` ve `public/test2` kendi dosyalarıyla çalışan ayrı önizlemelerdir.
+[ardakaratas.com.tr](https://ardakaratas.com.tr/) ana sayfası bu projeden derlenir.
 
 ## Yerel önizleme
 

@@ -1,4 +1,0 @@
-# Avoid Tailwind scanning this standalone, already compiled preview for homepage styles.
-/index.html
-/assets/
-/projects/

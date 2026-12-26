@@ -1,3 +1,9 @@
 /melek / 302
 /melek/ / 302
 /melek/* / 302
+
+# Retired previews. Collapse old page and asset URLs to their missing root.
+/test/ /test 302
+/test/* /test 302
+/test2/ /test2 302
+/test2/* /test2 302

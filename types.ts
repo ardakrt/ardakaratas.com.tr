@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 
 export type Language = 'tr' | 'en';
 export type Theme = 'dark' | 'light';
-export type TabId = 'overview' | 'projects' | 'contact';
+export type TabId = 'overview' | 'projects';
 export type ProjectCategory = 'all' | 'desktop' | 'web-mobile';
 
 export interface LocalizedText {
@@ -29,7 +29,9 @@ export interface Project {
   tags: string[];
   url: string;
   featured?: boolean;
-  isPrivate?: boolean;
+  icon: string;
+  preview: string;
+  previewSize: [number, number];
 }
 
 export interface CommandItem {
@@ -39,6 +41,6 @@ export interface CommandItem {
   group: string;
   keywords?: string[];
   external?: boolean;
-  icon: ComponentType<{ size?: number; className?: string }>;
+  icon: ComponentType<{ size?: number | string; className?: string }>;
   action: () => void;
 }

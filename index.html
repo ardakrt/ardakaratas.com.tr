@@ -1,75 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr" class="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Primary Meta Tags -->
-    <title>Arda Karataş — Personal Website & Digital Card</title>
-    <meta name="title" content="Arda Karataş — Personal Website & Digital Card" />
-    <meta name="description" content="Arda Karataş'ın kişisel portfolyosu ve dijital kartviziti. Linkten, Authly, Strmly, açık kaynak projeler ve iletişim kanalları." />
-    <meta name="keywords" content="Arda Karataş, Arda Karatas, Linkten, Authly, Strmly, Software Developer, TypeScript, React, Portfolio, Digital Card" />
-    <meta name="author" content="Arda Karataş" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <link rel="canonical" href="https://ardakaratas.com.tr/" />
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ardakaratas.com.tr/" />
-    <meta property="og:title" content="Arda Karataş — Personal Website & Digital Card" />
-    <meta property="og:description" content="Sade, hızlı ve kontrolü kullanıcıda bırakan açık kaynak yazılımlar geliştiriyorum." />
-    <meta property="og:image" content="https://ardakaratas.com.tr/og-image.png" />
-    <meta property="og:site_name" content="Arda Karataş" />
-    <meta property="og:locale" content="tr_TR" />
-    <meta property="og:locale:alternate" content="en_US" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://ardakaratas.com.tr/" />
-    <meta name="twitter:title" content="Arda Karataş — Personal Website & Digital Card" />
-    <meta name="twitter:description" content="Arda Karataş'ın kişisel web sitesi ve dijital kartviziti." />
-    <meta name="twitter:image" content="https://ardakaratas.com.tr/og-image.png" />
-    <meta name="twitter:creator" content="@ardkaratas" />
-
-    <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Arda Karataş",
-      "url": "https://ardakaratas.com.tr",
-      "email": "mailto:ardakaratasmail@gmail.com",
-      "sameAs": [
-        "https://x.com/ardkaratas",
-        "https://www.instagram.com/ardkaratas/",
-        "https://www.linkedin.com/in/arda-karata%C5%9F-974782258/",
-        "https://t.me/ardakrt",
-        "https://github.com/ardakrt"
-      ],
-      "jobTitle": "Software Developer"
-    }
-    </script>
-
-    <!-- Prevent theme flash before React mounts -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('user_theme');
-          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-          document.documentElement.classList.toggle('dark', theme === 'dark');
-        } catch (e) {}
-      })();
-    </script>
-  </head>
-  <body class="bg-white dark:bg-black text-black dark:text-white transition-colors duration-300">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="author" content="Arda Karataş"/>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+  <link rel="canonical" href="https://ardakaratas.com.tr/"/>
+  <meta name="description" content="Kendim için uygulamalar yazıyorum. Belki senin de işine yarar."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:locale" content="tr_TR"/>
+  <meta property="og:url" content="https://ardakaratas.com.tr/"/>
+  <meta property="og:title" content="Arda Karataş"/>
+  <meta property="og:description" content="Kendim için uygulamalar yazıyorum. Belki senin de işine yarar."/>
+  <meta property="og:image" content="https://ardakaratas.com.tr/arda-masa-v2.png"/>
+  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="Arda Karataş’ın avatarı ve çift monitörlü çalışma masası. Sol ekranda kişisel sitesi, sağ ekranda Linkten açık."/>
+  <meta name="twitter:creator" content="@ardkaratas"/>
+  <meta name="twitter:url" content="https://ardakaratas.com.tr/"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Arda Karataş"/>
+  <meta name="twitter:description" content="Kendim için uygulamalar yazıyorum. Belki senin de işine yarar."/>
+  <meta name="twitter:image" content="https://ardakaratas.com.tr/arda-masa-v2.png"/>
+  <meta name="twitter:image:alt" content="Arda Karataş’ın avatarı ve çift monitörlü çalışma masası. Sol ekranda kişisel sitesi, sağ ekranda Linkten açık."/>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+  <link rel="apple-touch-icon" href="/favicon.png"/>
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg"/>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Arda Karataş",
+  "url": "https://ardakaratas.com.tr/",
+  "email": "mailto:ardakaratasmail@gmail.com",
+  "sameAs": [
+    "https://x.com/ardkaratas",
+    "https://www.instagram.com/ardkaratas/",
+    "https://www.linkedin.com/in/arda-karata%C5%9F-974782258/",
+    "https://t.me/ardakrt",
+    "https://github.com/ardakrt"
+  ],
+  "jobTitle": "Software Developer",
+  "image": "https://ardakaratas.com.tr/avatar.jpg"
+}
+  </script>
+  <title>Arda Karataş</title>
+  <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('user_theme')!=='light')}catch{}</script>
+  <script>
+    const poster=document.createElement('link');
+    poster.rel='preload';poster.as='image';
+    let lang=navigator.languages.some(l=>l.toLowerCase().startsWith('tr'))?'tr':'en';
+    try{lang=localStorage.getItem('user_lang')||lang}catch{}
+    poster.href='%BASE_URL%desk-'+(lang==='en'?'en-':'')+(document.documentElement.classList.contains('dark')?'dark':'light')+'.png';
+    document.head.append(poster);
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
 </html>

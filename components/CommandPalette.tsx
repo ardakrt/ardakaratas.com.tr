@@ -73,10 +73,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   useEffect(() => {
     if (open) {
+      const trigger = document.activeElement;
+      const oldOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       setQuery('');
       setSelectedIndex(0);
       const timer = window.setTimeout(() => inputRef.current?.focus(), 10);
-      return () => window.clearTimeout(timer);
+      return () => {
+        window.clearTimeout(timer);
+        document.body.style.overflow = oldOverflow;
+        if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+      };
     }
   }, [open]);
 
@@ -139,7 +146,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={labels.placeholder}
             aria-label={labels.placeholder}
-            className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 outline-none"
+            className="min-w-0 w-full bg-transparent text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 outline-none"
           />
           {query.length > 0 && (
             <button
@@ -160,7 +167,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             aria-label={labels.close}
             className="shrink-0 rounded-md border border-slate-200 dark:border-white/[0.1] bg-slate-100/80 dark:bg-white/[0.04] px-2 py-0.5 text-[10px] font-mono text-slate-500 dark:text-neutral-400 hover:border-slate-300 dark:hover:border-white/25 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
           >
-            ESC
+            <span className="hidden sm:inline">ESC</span>
+            <X className="sm:hidden" size={16} />
           </button>
         </div>
 
@@ -248,7 +256,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         {/* Footer Hints */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/60 dark:bg-white/[0.015] px-4 py-2.5 text-[11px] text-slate-500 dark:text-neutral-500">
-          <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-flex items-center gap-0.5">
                 <Kbd>↑</Kbd>

@@ -1,4 +1,4 @@
-/* Keep the navigation and footer in normal flow when the content grows. */
+/* Keep the portfolio in normal flow when the content grows. */
 #root:has(> .portfolio){display:flex;min-height:100svh;flex-direction:column}
 .home.portfolio{
   display:flex;flex:1;flex-direction:column;margin-block:0;
@@ -7,7 +7,6 @@
 }
 .dark .portfolio{--tile:#17181b;--tile-line:#393c43}
 .portfolio .page-section{padding-bottom:var(--section-space)}
-.portfolio footer{margin-top:auto}
 .project-platforms{
   margin-left:auto;display:flex;align-items:center;gap:11px;color:var(--secondary);
   flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round
@@ -57,7 +56,6 @@
   .portfolio .desk-inline{left:-14px}
   .portfolio #work-projeler{margin-top:var(--section-space)}
   .portfolio .work[aria-expanded=false]{padding-block:clamp(12px,calc(2.5svh - 13px),19px)}
-  .portfolio footer{padding-top:12px}
 }
 @media(max-width:940px){
   .latest-link{padding:15px;gap:12px 9px}
@@ -78,7 +76,35 @@
   .project-platforms+.disclose{margin-left:0}
   .project-platforms svg{width:14px;height:14px}
 }
-.social-symbol{display:none}
+.social-links{
+  display:flex;flex-wrap:wrap;align-items:center;
+  margin-inline-start:-10px;color:var(--secondary)
+}
+.intro .social-links{margin-top:7px}
+.social-links a{
+  display:grid;place-items:center;flex:none;width:41px;height:41px;
+  color:inherit;transition:color .16s ease
+}
+.social-links svg{transition:transform .18s ease}
+.social-links [data-brand="github"]{--brand:light-dark(#17191c,#fff)}
+.social-links [data-brand="x"]{--brand:light-dark(#000,#fff)}
+.social-links [data-brand="linkedin"]{--brand:light-dark(#0a66c2,#58a8f5)}
+.social-links [data-brand="linkedin"] svg{width:19px;height:19px}
+.social-links [data-brand="telegram"]{--brand:light-dark(#0679ac,#38b7ef)}
+.social-links [data-brand="telegram"] svg{width:23px;height:23px}
+.social-links [data-brand="instagram"]{--brand:light-dark(#bc2362,#ff6598)}
+.social-links a:is(:focus-visible,:active){color:var(--brand,var(--mark))}
+.social-links a:focus-visible{outline-offset:-2px;border-radius:9px}
+@media(hover:hover){
+  .social-links a:hover{color:var(--brand,var(--mark))}
+  .social-links a:hover svg{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .social-links a:hover svg{transform:none}
+}
+@media(pointer:coarse),(max-width:700px){
+  .social-links a{width:44px;height:44px}
+}
 @media(max-width:700px){
   main.home{width:min(490px,calc(100% - clamp(32px,10vw,44px)));padding:26px 0 max(18px,env(safe-area-inset-bottom))}
   .home.portfolio{--section-space:24px}
@@ -113,12 +139,9 @@
   .latest-desc{grid-column:2/-1;padding-right:2px;line-height:1.5}
   .latest-link>svg{grid-row:1}
   .home footer{padding-top:12px}
-  .home footer nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0}
-  .home footer nav a{min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px}
-  .social-name{display:none}
-  .social-symbol{display:grid;place-items:center}
-  .social-symbol svg{stroke-width:1.7}
-  .home footer nav a:active{background:color-mix(in srgb,currentColor 10%,transparent)}
+  .social-links{margin-inline:0;justify-content:center}
+  .intro .social-links{margin-top:0}
+  .home footer .social-links{width:100%;justify-content:space-evenly}
 }
 @media(max-width:360px){
   .portfolio .work{gap:3px 8px}

@@ -66,6 +66,18 @@ function useArchive(){
 }
 const newTab={target:'_blank',rel:'noopener noreferrer'};
 
+function SocialLinks({lang,withEmail=false}:{lang:Language;withEmail?:boolean}){
+  const emailLabel=lang==='tr'?'E-posta':'Email';
+  return <nav className="social-links" aria-label={DICTIONARY[lang].commandSocials}>
+    {SOCIAL_LINKS.map(({platform,url,icon:Icon})=>
+      <a key={platform} href={url} {...newTab} data-brand={platform.trim().toLowerCase()} aria-label={platform} title={platform}>
+        <Icon size={21}/>
+      </a>
+    )}
+    {withEmail&&<a href={'mailto:'+PROFILE.email} aria-label={emailLabel} title={emailLabel}><Mail size={21} aria-hidden="true"/></a>}
+  </nav>;
+}
+
 export default function App(){
   const {archive,failed,retry}=useArchive();
   const [lang,setLang]=useState<Language>(readLang);
@@ -334,6 +346,7 @@ export default function App(){
               {copied==='mail'?<Check size={15}/>:<Copy size={14}/>}
             </button>
           </div>
+          {SOCIAL_LINKS.length>0&&<SocialLinks lang={lang}/>}
         </div>
         {site?.sections.desk!==false&&<div className="studio"><Desk theme={theme} lang={lang} project={active}/></div>}
       </header>
@@ -385,18 +398,7 @@ export default function App(){
       {site?.sections.latest!==false&&<LatestShares cards={archive?.cards} lang={lang} goTo={goTo} failed={failed} retry={retry}/>}
       </>}
       </div>
-      {SOCIAL_LINKS.length>0&&<footer>
-        <nav aria-label={t.commandSocials}>
-          {SOCIAL_LINKS.map(s=><a href={s.url} key={s.platform} {...newTab} aria-label={s.platform} title={s.platform}>
-            <span className="social-symbol" aria-hidden="true"><s.icon size={20}/></span>
-            <span className="social-name">{s.platform}</span>
-          </a>)}
-          <a href={'mailto:'+PROFILE.email} aria-label={tr?'E-posta':'Email'} title={tr?'E-posta':'Email'}>
-            <span className="social-symbol" aria-hidden="true"><Mail size={20}/></span>
-            <span className="social-name">{tr?'E-posta':'Email'}</span>
-          </a>
-        </nav>
-      </footer>}
+      {isArchive&&SOCIAL_LINKS.length>0&&<footer><SocialLinks lang={lang} withEmail/></footer>}
       <span role="status" className="sr-only">{copied==='mail'?t.copiedEmailToast:copied==='link'?t.copiedLinkToast:''}</span>
     </main>
   </>;

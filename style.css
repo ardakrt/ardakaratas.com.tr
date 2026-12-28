@@ -34,14 +34,14 @@ button{cursor:pointer}
 h1,h2{font-weight:670;letter-spacing:-.04em;word-spacing:.035em;line-height:1.2}
 h1{font-size:clamp(36px,5.2vw,50px);white-space:nowrap}
 .intro p{font-size:17.5px;font-weight:480;line-height:1.6;color:var(--text);max-width:354px;margin:13px 0 12px;text-wrap:pretty}
-.mail,.prefs,.detail-links,footer,footer nav,.detail-links :is(a,button){display:flex;align-items:center}
+.mail,.prefs,.detail-links,footer,.detail-links :is(a,button){display:flex;align-items:center}
 .mail{font-size:15px;font-weight:530;gap:2px;width:fit-content}
-.mail a,footer nav a{
+.mail a{
   text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;
   text-decoration-color:color-mix(in srgb,currentColor 34%,transparent);
   transition:color .2s,text-decoration-color .2s;
 }
-.mail a:hover,footer nav a:hover{text-decoration-color:currentColor;color:var(--ink)}
+.mail a:hover{text-decoration-color:currentColor;color:var(--ink)}
 .mail button,.prefs button,.desk-play button{display:grid;place-items:center;color:var(--secondary);width:34px;height:34px;transition:color .15s}
 .mail button:hover,.prefs button:hover,.desk-play button:hover,.detail-links button:hover{color:var(--ink)}
 .studio{position:relative;height:100%}
@@ -107,8 +107,7 @@ h2{font-size:23px;letter-spacing:-.038em;margin-bottom:16px}
   .project-shot{display:block;margin:18px auto 0;width:min(100%,460px)}
 }
 footer{margin-top:clamp(30px,5vh,64px);justify-content:space-between;color:var(--secondary);font-size:14px}
-footer nav{gap:23px}footer{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);padding-top:16px}
-footer nav a{padding-block:10px;text-decoration-color:transparent}
+footer{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);padding-top:16px}
 /* Share spare height between the three gaps around the desktop archive. */
 @media(min-width:941px){
   .home:has(.archive-body){
@@ -153,7 +152,6 @@ footer nav a{padding-block:10px;text-decoration-color:transparent}
   .detail-links a{padding:0 12px}
 
   footer{flex-wrap:wrap;gap:14px;margin-top:28px}
-  footer nav{width:100%;gap:10px 17px;flex-wrap:wrap;font-size:13px}
   .prefs{gap:8px}
   .prefs .shortcut{padding-inline:0;width:34px}
   .shortcut svg{display:block}
@@ -161,7 +159,6 @@ footer nav a{padding-block:10px;text-decoration-color:transparent}
 }
 @media(max-width:365px){
   .home{width:calc(100% - 34px)}
-  footer nav{gap:0 12px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

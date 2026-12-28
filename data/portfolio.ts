@@ -1,7 +1,7 @@
 import {site} from './site';
-import { Globe, Instagram, Linkedin, Github } from 'lucide-react';
+import { Globe, Instagram } from 'lucide-react';
 import type { Project, SocialLink } from '../types';
-import { TelegramIcon, XIcon } from '../components/BrandIcons';
+import { GitHubIcon as Github, LinkedInIcon as Linkedin, TelegramIcon, XIcon } from '../components/BrandIcons';
 
 export const PROFILE = {
   name: 'Arda Karataş',
@@ -157,7 +157,7 @@ export const PROJECTS: Project[] = [
 
 if(site){
   Object.assign(PROFILE,site.profile);
-  const socials=site.socials.map(item=>({...item,icon:SOCIAL_LINKS.find(s=>s.platform===item.platform)?.icon||Globe}));
+  const socials=site.socials.map(item=>({...item,icon:SOCIAL_LINKS.find(s=>s.platform.toLowerCase()===item.platform.trim().toLowerCase())?.icon||Globe}));
   SOCIAL_LINKS.splice(0,SOCIAL_LINKS.length,...socials);
   PROJECTS.splice(0,PROJECTS.length,...site.projects);
 }

@@ -94,7 +94,9 @@ export default function App(){
   const selected=isArchive?undefined:PROJECTS.find(p=>p.id===hash);
   const sectionJump=useRef(true);
   const currentPage=useRef(isArchive);
+  const syncedUrl=useRef(location.href);
   const syncLocation=useCallback((fromLink=false)=>{
+    syncedUrl.current=location.href;
     const next=isArchivePath(location.pathname);
     const hash=location.hash.slice(1);
     const changed=next!==currentPage.current;
@@ -151,8 +153,10 @@ export default function App(){
   },[lang,theme]);
   useEffect(()=>{
     const change=()=>syncLocation();
-    // A history traversal can fire both events. Only the first needs to change pages.
-    const hashChange=()=>{if(currentPage.current===isArchivePath(location.pathname))change()};
+    // Back may emit hashchange after popstate. Do not dismiss a newly opened search twice.
+    const hashChange=(event:HashChangeEvent)=>{
+      if(event.newURL===location.href&&syncedUrl.current!==location.href)change();
+    };
     const key=(e:KeyboardEvent)=>{
       if(zoom.current?.open)return;
       if(document.querySelector('.archive-body')?.shadowRoot?.querySelector('dialog[open]'))return;

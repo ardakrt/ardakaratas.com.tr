@@ -74,6 +74,13 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
 @media(max-width:620px){.grid:not(.list){grid-template-columns:1fr}.list .card{display:grid;grid-template-columns:1fr auto;gap:0;padding:14px 49px 14px 15px}.list .meta{display:flex;margin-right:6px}.list .blurb{display:none}.list .logo{height:39px;width:39px}.list .save{top:calc(50% - 20px)}.list h2{font-size:17px}.list .kind{font-size:12px}.list .icons .i{width:14px;height:14px}.list .cardtop{padding:0;gap:10px}.intro{padding-top:31px}.picture{width:36%;right:0;bottom:77px}.art{width:min(115%,calc(100% + 34px))}h1{font-size:clamp(30px,7vw,40px)}.copy p{font-size:14px;width:61%}.card{padding:19px 20px}.blurb{margin:14px 0 17px;font-size:15px}.logo{width:47px;height:47px}.head .circle{width:36px}.follow{height:36px;padding:0 13px;font-size:13px;gap:6px}.links .i{width:19px;height:19px}.follow .i{width:14px;height:14px}.tabs{margin:0 -20px;padding:3px 20px;width:calc(100% + 40px);flex-shrink:0}.tools{gap:9px}.find{margin-top:23px}.foot{font-size:13px}}
 @media(max-width:565px){.copy h1{max-width:64%;font-size:clamp(33px,8.7vw,43px);line-height:1.06}.copy p{width:62%;line-height:1.5}.picture{width:41%;bottom:74px;right:0}.art{width:min(126%,calc(100% + 36px))}.wrap{width:calc(100% - 36px)}.tabs{margin:0 -18px;padding:3px 18px;width:calc(100% + 36px)}.brand strong{font-size:15px}.find{border-radius:13px}.actions .act{padding:10px 10px;font-size:13px;gap:5px}.actions{gap:6px}.dialogtop .kind{font-size:12px}}
 @media(max-width:375px){.head .gh{display:none}.copy h1{font-size:30px}.copy p{font-size:13px}.picture{width:39%}.foot{font-size:12px}.brand img{width:35px;height:35px}.list .icons .i{width:13px}.list .icons{gap:4px}}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .folderArt{pointer-events:none}
+ .folderArt>g{pointer-events:visiblePainted}
+ .folderArt image[data-slot]{transition:transform .26s cubic-bezier(.2,.7,.25,1)}
+ .folderArt:hover image[data-slot]{transform:translateY(-11px);transition-duration:.34s}
+ .folderArt:hover image[data-slot="1"]{transform:translateY(-17px)}
+}
 </style></head>
 
 <body>

@@ -149,6 +149,8 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
  .detail .actions .act:last-child:nth-child(odd){grid-column:1/-1}
 }
 
+@media(max-width:380px){#platform .i:first-child{display:none}}
+@media(max-width:345px){.arrange .sortBtn,.arrange #platform{gap:2px}.arrange .sortBtn .i,.arrange #platform .i{width:11px}}
 </style></head>
 
 <body>
@@ -230,7 +232,7 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
  <path d="M110 180Q109 167 122 167H199C207 167 212 165 218 160L234 145Q240 139 249 139H393Q405 139 405 150" stroke="#fff4be" stroke-width="1.2" fill="none"/>
 </g></svg></div></div>
 <div class="tools"><div class="tabs" role="group" aria-label="Arşiv filtreleri"></div>
-<div class="arrange"><div class="sort"><button class="sortBtn" aria-expanded="false" aria-controls="order"><span>Önerilen</span><svg class="i"><use href="#down"/></svg></button><div class="menu" id="order" hidden></div></div>
+<div class="arrange"><div class="sort"><button class="sortBtn" aria-expanded="false" aria-controls="order"><span>En son paylaşılan</span><svg class="i"><use href="#down"/></svg></button><div class="menu" id="order" hidden></div></div>
 <div class="platformMenu"><button id="platform" aria-controls="systems" aria-expanded="false"></button><div class="menu" id="systems" hidden></div></div>
 <div class="view" role="group" aria-label="Görünüm"><button aria-label="Kart görünümü" aria-pressed="true"><svg class="i"><use href="#grid"/></svg></button><button aria-label="Liste görünümü" aria-pressed="false"><svg class="i"><use href="#list"/></svg></button></div>
 </div></div>
@@ -245,8 +247,8 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],icon=id=>'<svg class="i" aria-hidden="true"><use href="#'+id+'"/></svg>';
-const apps=[];const publicPage=true;
-const platforms={win:'Windows',mac:'macOS',linux:'Linux',web:'Web',android:'Android'}, filters=['Tümü','Projelerim','Müzik','Video','Araçlar','Kaydedilenler'],orders=['Önerilen','A’dan Z’ye','Z’den A’ya','En yeni'];
+const apps=[],byId=new Map();const publicPage=true;
+const platforms={win:'Windows',mac:'macOS',linux:'Linux',web:'Web',android:'Android'}, filters=['Tümü','Projelerim','Müzik','Video','Araçlar','Kaydedilenler'],orders=['En son paylaşılan','A’dan Z’ye','Z’den A’ya','Önerilen'];
 const grid=$('.grid'),q=$('#q'),modal=$('dialog'),empty=$('.empty');
 const get=(key,d)=>{try{return JSON.parse(localStorage.getItem('ax_'+key))??d}catch{return d}};
 function put(key,val){try{localStorage.setItem('ax_'+key,JSON.stringify(val));return true}catch{return false}}
@@ -259,15 +261,23 @@ theme();
 $('.tabs').innerHTML=filters.map((f,i)=>'<button class="tab" aria-pressed="false">'+(i===5?icon('save'):'')+f+'</button>').join('');
 function saveButton(a){let ok=saves.has(a.id);return '<button class="save circle" aria-label="'+a.name+' '+(ok?'kaydını kaldır':'kaydet')+'" aria-pressed="'+ok+'" title="'+(ok?'Kaydı kaldır':'Kaydet')+'">'+icon('save')+'</button>'}
 function logo(a){return '<img class="logo '+(['strmly','authly'].includes(a.id)?'darkIcon':'')+'" width="51" height="51" alt="" src="'+a.img+'">'}
-function card(a){return '<article class="card" data-id="'+a.id+'"><div class="cardtop">'+logo(a)+'<div><h2><button class="peek" aria-label="'+a.name+' ayrıntıları">'+a.name+'</button></h2><span class="kind">'+a.category+(a.added && Date.now()/1000-a.added<604800 && Date.now()/1000>=a.added?'<span class="newTag">Yeni</span>':'')+'</span></div></div>'+saveButton(a)+'<p class="blurb">'+a.desc+'</p><div class="meta"><span class="icons" title="'+a.os.map(k=>platforms[k]).join(', ')+'"><span class="sr">'+a.os.map(k=>platforms[k]).join(', ')+'</span>'+a.os.map(icon).join('')+'</span><span class="go">İncele '+icon('go')+'</span></div></article>'}
+// X post IDs encode the millisecond timestamp in the bits above the low 22.
+function sharedAt(tweet){
+ if(!/^[1-9][0-9]{14,19}$/.test(tweet||''))return 0
+ return Number(BigInt(tweet)>>22n)+1288834974657
+}
+function isRecent(a,now=Date.now()){
+ return a.sharedAt>0 && a.sharedAt<=now && now-a.sharedAt<7*86400000
+}
+function card(a){return '<article class="card" data-id="'+a.id+'"><div class="cardtop">'+logo(a)+'<div><h2><button class="peek" aria-label="'+a.name+' ayrıntıları">'+a.name+'</button></h2><span class="kind">'+a.category+(isRecent(a)?'<span class="newTag">Yeni</span>':'')+'</span></div></div>'+saveButton(a)+'<p class="blurb">'+a.desc+'</p><div class="meta"><span class="icons" title="'+a.os.map(k=>platforms[k]).join(', ')+'"><span class="sr">'+a.os.map(k=>platforms[k]).join(', ')+'</span>'+a.os.map(icon).join('')+'</span><span class="go">İncele '+icon('go')+'</span></div></article>'}
 function render(){
  const query=normal(q.value.trim()).split(/\s+/);
  let subset=apps.filter(a=>{let cats=[true,a.mine,a.category==='Müzik',a.category==='Video',!['Müzik','Video'].includes(a.category),saves.has(a.id)];
  let terms=normal([a.name,a.category,a.desc,a.repo,...a.os.map(o=>platforms[o]),a.tweet?'x twitter':'',a.repo?'açık kaynak github':''].join(' '));const compatible=!os||(os==='device'?a.os.includes(detected)||a.os.includes('web'):a.os.includes(os));return cats[which]&&compatible&&query.every(x=>terms.includes(x))});
  const search=normal(q.value.trim())
  const score=a=>{const name=normal(a.name);return name===search?0:name.startsWith(search)?1:name.includes(search)?2:3}
- if(sort===3)subset.sort((a,b)=>(b.added||0)-(a.added||0))
- else if(sort)subset.sort((a,b)=>(sort===1?1:-1)*a.name.localeCompare(b.name,'tr'));
+ if(sort===0)subset.sort((a,b)=>b.sharedAt-a.sharedAt)
+ else if(sort===1||sort===2)subset.sort((a,b)=>(sort===1?1:-1)*a.name.localeCompare(b.name,'tr'));
  if(search)subset.sort((a,b)=>score(a)-score(b))
  grid.innerHTML=subset.map(card).join('');grid.classList.toggle('list',!!mode);
  $$('.tab').forEach((e,i)=>e.setAttribute('aria-pressed',i===which));
@@ -438,13 +448,18 @@ async function refresh(){
  const res=await fetch('/x/archive.json',{cache:'no-store'});
  if(!res.ok)throw Error();
  const data=await res.json(),stamp=JSON.stringify(data);
- if(last===stamp){if(document.querySelector('.newTag')&&apps.some(a=>Date.now()/1000-a.added>=604800&&Date.now()/1000-a.added<604920))render();return}
+ if(last===stamp){
+  const now=Date.now()
+  if([...grid.children].some(tile=>isRecent(byId.get(tile.dataset.id),now)!==!!tile.querySelector('.newTag')))render()
+  return
+ }
  $('.brand img').src=data.profile.img;$('link[rel=icon]').href=data.profile.img;
  $('.brand strong').textContent=data.profile.name;
- apps.length=0;
+ apps.length=0;byId.clear();
  for(const card of data.cards){
    for(const key of ['name','category','desc'])card[key]=esc(card[key]);
-   apps.push(card)
+   card.sharedAt=sharedAt(card.tweet)
+   apps.push(card);byId.set(card.id,card)
  }
  drawFolder(data.folder,apps);render()
  if(!last)track('visit')

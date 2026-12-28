@@ -15,8 +15,7 @@
 <p align="center">
   <a href="https://ardakaratas.com.tr/#linkten">Linkten</a> &nbsp;·&nbsp;
   <a href="https://ardakaratas.com.tr/#authly">Authly</a> &nbsp;·&nbsp;
-  <a href="https://ardakaratas.com.tr/#strmly">Strmly Player</a> &nbsp;·&nbsp;
-  <a href="https://ardakaratas.com.tr/#fiyatver">FiyatVer</a>
+  <a href="https://ardakaratas.com.tr/#strmly">Strmly Player</a>
 </p>
 
 ## Masamı siteye nasıl taşıdım?

@@ -152,21 +152,4 @@ export const PROJECTS: Project[] = [
     url: 'https://github.com/ardakrt/strmly-player',
     featured: true,
   },
-  {
-    id: 'fiyatver',
-    icon: import.meta.env.BASE_URL+'projects/fiyatver.svg',
-    name: 'FiyatVer',
-    repo: 'ardakrt/fiyatver',
-    preview: import.meta.env.BASE_URL+'projects/fiyatver.png',
-    previewSize: [1440, 900],
-    tagline: { tr: 'Sıfır araç fiyat takibi', en: 'New car price tracker' },
-    description: {
-      tr: 'Türkiye’deki sıfır araç fiyatlarını ve kampanyaları takip et. Modellerin fiyat geçmişini ve maliyetlerini karşılaştır.',
-      en: 'Track new car prices and offers in Türkiye. Compare the price history and ownership costs of different models.',
-    },
-    status: { tr: 'Açık kaynak', en: 'Open source' },
-    category: 'web-mobile',
-    tags: ['Next.js', 'TypeScript', 'Python'],
-    url: 'https://github.com/ardakrt/fiyatver',
-  },
 ];

@@ -6,8 +6,10 @@
 <meta property="og:url" content="https://ardakaratas.com.tr/x">
 <meta property="og:title" content="Uygulama arşivim · Arda Karataş">
 <meta property="og:description" content="X’te paylaştığım uygulamalar ve kendi projelerim.">
-<meta property="og:image" content="https://ardakaratas.com.tr/x/assets/profile.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://ardakaratas.com.tr/arsiv-paylasim.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arda Karataş’ın uygulama arşivi ve uygulama logolarıyla sarı klasör">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ardakaratas.com.tr/arsiv-paylasim.png">
 <title>Uygulama arşivim · Arda Karataş</title>
 <link rel="icon" href="/x/assets/profile.png"><meta name="description" content="Arda Karataş’ın X’te paylaştığı uygulamalar ve kendi projeleri.">
 <script>try{if(localStorage.getItem('user_theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
@@ -81,10 +83,83 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
  .folderArt:hover image[data-slot]{transform:translateY(-11px);transition-duration:.34s}
  .folderArt:hover image[data-slot="1"]{transform:translateY(-17px)}
 }
+.folderArt image[href]{pointer-events:all;cursor:pointer}
+.folderArt image:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+#platform{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:650;color:var(--muted);min-height:39px;white-space:nowrap}
+#platform .i{width:16px;height:16px}
+#platform.active{color:var(--hot)}
+.arrange{gap:15px}
+.platformMenu{position:relative;z-index:4}
+#systems{min-width:200px}
+#systems button{justify-content:start}
+#systems button .i:last-child:not(:first-child){margin-left:auto}
+#systems button[aria-pressed=true]{color:var(--hot)}
+#systems .device{border-bottom:1px solid var(--line);border-radius:0}
+.newTag{margin-left:7px;color:var(--hot);font-size:12px;font-weight:700;white-space:nowrap}
+.newTag:before{content:"·";margin-right:7px;color:var(--dim)}
+.cardtop>div,.dialogtop .row>div{min-width:0;overflow-wrap:anywhere}
+.cardtop .kind{text-wrap:pretty}
+.actions .act{min-height:44px}
+.facts,.shareRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.facts{border-bottom:1px solid var(--line);padding:14px 0 18px;font-size:13px;color:var(--muted);gap:7px 15px}
+.facts span,.shareRow button{display:inline-flex;align-items:center;gap:6px}
+.facts .i,.shareRow .i{width:16px;height:16px}
+.facts .stars .i{fill:var(--accent);color:var(--accent)}
+.shareRow{margin-top:12px;gap:4px 18px}
+.shareRow button{font-size:14px;color:var(--muted);font-weight:650;min-height:40px}
+.shareRow button:hover{color:var(--fg)}
+.shareStatus{font-size:13px;color:var(--hot)}
+.copyFallback{width:100%;padding:9px;border:1px solid var(--edge);background:var(--page);border-radius:8px}
+.enlarge{display:block;position:relative;width:100%;cursor:zoom-in;margin:19px 0 16px;border-radius:13px}
+.enlarge .shot{margin:0;aspect-ratio:16/9;max-height:35vh}
+.enlarge .i,#viewer button{background:#101114d9;color:white;border-radius:11px}
+.enlarge .i{position:absolute;right:10px;bottom:10px;padding:7px;width:34px;height:34px}
+#viewer{background:#08090bfa;border:0;max-width:none;max-height:none;margin:0;width:100vw;height:100dvh;border-radius:0;overflow:auto}
+#viewer[open]{display:grid;align-items:center}
+#viewer img{display:block;width:100%;height:100dvh;object-fit:contain;cursor:zoom-in}
+#viewer.zoom img{width:max(170vw,1200px);height:auto;cursor:zoom-out}
+#viewer button{position:fixed;top:max(12px,env(safe-area-inset-top));right:16px;z-index:2;width:46px;height:46px;border:1px solid #ffffff45}
+.detail .dialogtop{justify-content:space-between}
+.detail .dialogtop+.summary{margin-top:20px}
+.empty h2{font-size:20px}
+@media(max-width:1150px){.tools{flex-wrap:wrap;gap:13px}.arrange{flex:1;justify-content:flex-end}.tabs{gap:6px}.tab{padding-inline:12px}}
+@media(max-width:1000px){.arrange{flex-basis:100%;justify-content:start}.view{margin-left:auto}.menu{right:auto;left:0}.tabs{flex-wrap:wrap}}
+@media(max-width:760px){
+ .tools .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;padding:0;margin:0;width:100%}
+ .tab{justify-content:center;padding:0 3px;border-radius:12px;height:39px;gap:4px}
+ .arrange{justify-content:space-between;gap:5px}
+ .view{margin:0}
+ #systems{left:50%;transform:translateX(-50%);min-width:184px}
+ .sortBtn,#platform{font-size:13px;gap:3px;padding:0}
+ .cardtop .kind{line-height:1.45}
+ .detail .actions .act{padding-inline:11px}
+ .dialogtop .row{min-width:0}
+}
+@media(max-width:420px){.tab:last-child .i{display:none}.tab{font-size:12px}.newTag{font-size:11px}.tools .tabs{grid-template-columns:1fr 1fr 1.16fr}.actions{gap:7px}.shareRow{gap:0 14px}.view button{width:31px}.sortBtn,#platform{font-size:12px}}
+@media(max-width:365px){.tools .tabs{gap:5px}.sortBtn,#platform{font-size:11px}.sortBtn .i,#platform .i{width:13px}.view button{width:28px}.arrange{gap:3px}}
+
+.privacy{color:var(--dim);font-size:13px;margin:0 auto 30px}
+.privacy summary{cursor:pointer;width:fit-content}
+.privacy p{max-width:65ch;margin:9px 0 12px}
+.privacy label{display:flex;align-items:center;gap:6px}
+.privacy input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+@media(max-width:355px){.tab:last-child{font-size:11px}.arrange .view button{width:25px}.arrange .view .i{width:15px}.view{padding:2px}}
+@media(max-width:530px){
+ .detail .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .detail .actions .act:last-child:nth-child(odd){grid-column:1/-1}
+}
+
 </style></head>
 
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1-1-1-3V6q0-3 3-3h7q2 0 3 1"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 14V3M8 7l4-4 4 4M5 11H3v7a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-7h-2"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></symbol>
+<symbol id="release" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="devices" viewBox="0 0 24 24"><rect x="2" y="4" width="16" height="12" rx="2"/><rect x="15" y="9" width="7" height="12" rx="1.5" fill="var(--page)"/><path d="M6 20h6m-3-4v4"/></symbol>
+
 <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.13c-3.26.7-3.95-1.4-3.95-1.4-.52-1.36-1.3-1.72-1.3-1.72-1.06-.73.08-.71.08-.71 1.18.07 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.26 3.4.96.1-.75.41-1.26.74-1.55-2.6-.29-5.31-1.29-5.31-5.77 0-1.28.46-2.32 1.21-3.14-.12-.29-.52-1.48.12-3.07 0 0 .99-.31 3.2 1.2a11.3 11.3 0 0 1 5.82 0c2.21-1.5 3.19-1.2 3.19-1.2.64 1.59.24 2.78.12 3.07.76.82 1.21 1.86 1.21 3.14 0 4.49-2.73 5.47-5.32 5.76.42.36.79 1.07.79 2.16v3.2c0 .31.22.67.81.55A11.6 11.6 0 0 0 12 .7Z"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.9 2H22l-7.2 8.3L23.2 22h-6.6l-5.2-7.1L5.2 22H2l7.9-9L1.7 2h6.8l4.8 6.5zm-1.2 18h1.8L7.5 3.9H5.6Z"/></symbol>
 <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2V.9M22 12h1.1M12 22v1.1M2 12H.9M5.9 5.9 4.4 4.4M18.1 5.9l1.5-1.5M5.9 18.1l-1.5 1.5M18.1 18.1l1.5 1.5"/></symbol>
@@ -114,7 +189,7 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
 <div class="copy"><h1>Uygulama arşivim<span>.</span></h1>
 <p>X’te paylaştığım uygulamalar ve kendi projelerim.</p>
 <div class="find"><svg class="i" aria-hidden="true"><use href="#search"/></svg><input type="search" id="q" placeholder="Uygulama ara..." aria-label="Uygulama ara" autocomplete="off" spellcheck="false" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd><button class="circle" id="clear" aria-label="Aramayı temizle" hidden><svg class="i"><use href="#close"/></svg></button></div></div>
-<div class="picture"><svg class="art folderArt" aria-hidden="true" focusable="false" viewBox="0 0 500 320">
+<div class="picture"><svg class="art folderArt" role="group" aria-label="Klasördeki uygulamalar" viewBox="0 0 500 320">
 <defs>
  <filter id="folderDepth" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">
   <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#130e06" flood-opacity=".33"/>
@@ -156,18 +231,22 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
 </g></svg></div></div>
 <div class="tools"><div class="tabs" role="group" aria-label="Arşiv filtreleri"></div>
 <div class="arrange"><div class="sort"><button class="sortBtn" aria-expanded="false" aria-controls="order"><span>Önerilen</span><svg class="i"><use href="#down"/></svg></button><div class="menu" id="order" hidden></div></div>
+<div class="platformMenu"><button id="platform" aria-controls="systems" aria-expanded="false"></button><div class="menu" id="systems" hidden></div></div>
 <div class="view" role="group" aria-label="Görünüm"><button aria-label="Kart görünümü" aria-pressed="true"><svg class="i"><use href="#grid"/></svg></button><button aria-label="Liste görünümü" aria-pressed="false"><svg class="i"><use href="#list"/></svg></button></div>
 </div></div>
 <div class="sr" id="count" aria-live="polite"></div><div class="grid"></div>
 <div class="empty" hidden><svg class="i"><use href="#search"/></svg><h2></h2><p></p><button class="act primary">Tümünü göster</button></div>
 </main>
 <footer class="wrap foot"><a href="https://ardakaratas.com.tr/" target="_blank" rel="noopener">ardakaratas.com.tr <svg class="i"><use href="#go"/></svg></a><a href="mailto:ardakaratasmail@gmail.com"><svg class="i"><use href="#mail"/></svg>İletişim</a></footer>
-<dialog aria-labelledby="detailTitle"><div class="detail"></div></dialog><div class="toast" role="status" hidden></div>
+<details class="privacy wrap"><summary>Gizlilik ve istatistikler</summary>
+<p>Kaydettiklerin bu tarayıcıda kalır. Ziyaret, X yönlendirmesi, inceleme, dış bağlantı ve kaydetme sayılarını ölçmek için günlük değişen rastgele bir tarayıcı kodu kullanılır. Toplamlar 30 gün tutulur.</p>
+<label><input type="checkbox" id="privacyOpt"> Bu tarayıcıyı istatistiklere dahil etme</label></details>
+<dialog aria-labelledby="detailTitle"><div class="detail"></div></dialog><dialog id="viewer" aria-label="Tam ekran görsel"><button aria-label="Görseli kapat" class="circle" autofocus><svg class="i"><use href="#close"/></svg></button></dialog><div class="toast" role="status" hidden></div>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],icon=id=>'<svg class="i" aria-hidden="true"><use href="#'+id+'"/></svg>';
-const apps=[];
-const platforms={win:'Windows',mac:'macOS',linux:'Linux',web:'Web',android:'Android'}, filters=['Tümü','Projelerim','Müzik','Video','Araçlar','Kaydedilenler'],orders=['Önerilen','A’dan Z’ye','Z’den A’ya'];
+const apps=[];const publicPage=true;
+const platforms={win:'Windows',mac:'macOS',linux:'Linux',web:'Web',android:'Android'}, filters=['Tümü','Projelerim','Müzik','Video','Araçlar','Kaydedilenler'],orders=['Önerilen','A’dan Z’ye','Z’den A’ya','En yeni'];
 const grid=$('.grid'),q=$('#q'),modal=$('dialog'),empty=$('.empty');
 const get=(key,d)=>{try{return JSON.parse(localStorage.getItem('ax_'+key))??d}catch{return d}};
 function put(key,val){try{localStorage.setItem('ax_'+key,JSON.stringify(val));return true}catch{return false}}
@@ -180,12 +259,16 @@ theme();
 $('.tabs').innerHTML=filters.map((f,i)=>'<button class="tab" aria-pressed="false">'+(i===5?icon('save'):'')+f+'</button>').join('');
 function saveButton(a){let ok=saves.has(a.id);return '<button class="save circle" aria-label="'+a.name+' '+(ok?'kaydını kaldır':'kaydet')+'" aria-pressed="'+ok+'" title="'+(ok?'Kaydı kaldır':'Kaydet')+'">'+icon('save')+'</button>'}
 function logo(a){return '<img class="logo '+(['strmly','authly'].includes(a.id)?'darkIcon':'')+'" width="51" height="51" alt="" src="'+a.img+'">'}
-function card(a){return '<article class="card" data-id="'+a.id+'"><div class="cardtop">'+logo(a)+'<div><h2><button class="peek" aria-label="'+a.name+' ayrıntıları">'+a.name+'</button></h2><span class="kind">'+a.category+'</span></div></div>'+saveButton(a)+'<p class="blurb">'+a.desc+'</p><div class="meta"><span class="icons" title="'+a.os.map(k=>platforms[k]).join(', ')+'"><span class="sr">'+a.os.map(k=>platforms[k]).join(', ')+'</span>'+a.os.map(icon).join('')+'</span><span class="go">İncele '+icon('go')+'</span></div></article>'}
+function card(a){return '<article class="card" data-id="'+a.id+'"><div class="cardtop">'+logo(a)+'<div><h2><button class="peek" aria-label="'+a.name+' ayrıntıları">'+a.name+'</button></h2><span class="kind">'+a.category+(a.added && Date.now()/1000-a.added<604800 && Date.now()/1000>=a.added?'<span class="newTag">Yeni</span>':'')+'</span></div></div>'+saveButton(a)+'<p class="blurb">'+a.desc+'</p><div class="meta"><span class="icons" title="'+a.os.map(k=>platforms[k]).join(', ')+'"><span class="sr">'+a.os.map(k=>platforms[k]).join(', ')+'</span>'+a.os.map(icon).join('')+'</span><span class="go">İncele '+icon('go')+'</span></div></article>'}
 function render(){
  const query=normal(q.value.trim()).split(/\s+/);
  let subset=apps.filter(a=>{let cats=[true,a.mine,a.category==='Müzik',a.category==='Video',!['Müzik','Video'].includes(a.category),saves.has(a.id)];
- let terms=normal([a.name,a.category,a.desc,a.repo,a.note,...a.os.map(o=>platforms[o]),a.tweet?'x twitter':'',a.repo?'açık kaynak github':''].join(' '));return cats[which]&&query.every(x=>terms.includes(x))});
- if(sort)subset.sort((a,b)=>(sort===1?1:-1)*a.name.localeCompare(b.name,'tr'));
+ let terms=normal([a.name,a.category,a.desc,a.repo,...a.os.map(o=>platforms[o]),a.tweet?'x twitter':'',a.repo?'açık kaynak github':''].join(' '));const compatible=!os||(os==='device'?a.os.includes(detected)||a.os.includes('web'):a.os.includes(os));return cats[which]&&compatible&&query.every(x=>terms.includes(x))});
+ const search=normal(q.value.trim())
+ const score=a=>{const name=normal(a.name);return name===search?0:name.startsWith(search)?1:name.includes(search)?2:3}
+ if(sort===3)subset.sort((a,b)=>(b.added||0)-(a.added||0))
+ else if(sort)subset.sort((a,b)=>(sort===1?1:-1)*a.name.localeCompare(b.name,'tr'));
+ if(search)subset.sort((a,b)=>score(a)-score(b))
  grid.innerHTML=subset.map(card).join('');grid.classList.toggle('list',!!mode);
  $$('.tab').forEach((e,i)=>e.setAttribute('aria-pressed',i===which));
  $$('.view button').forEach((e,i)=>e.setAttribute('aria-pressed',i===mode));
@@ -201,22 +284,132 @@ document.addEventListener('click',e=>{if(!e.target.closest('.sort'))menu(false)}
 document.addEventListener('focusin',e=>{if(!e.target.closest('.sort'))menu(false)});
 $$('.tab').forEach((b,i)=>b.onclick=()=>{which=i;render();b.scrollIntoView({block:'nearest',inline:'nearest'})});
 $$('.view button').forEach((b,i)=>b.onclick=()=>{mode=i;put('list',!!i);render()});
-q.oninput=render;$('#clear').onclick=()=>{q.value='';q.focus();render()};$('.empty button').onclick=()=>{q.value='';which=0;render();$('.tabs').scrollLeft=0;$('.tab').focus()};
+q.oninput=render;$('#clear').onclick=()=>{q.value='';q.focus();render()};$('.empty button').onclick=()=>{q.value='';which=0;os='';drawSystems();render();$('.tabs').scrollLeft=0;$('.tab').focus()};
 document.addEventListener('keydown',e=>{if(modal.open)return;if(e.key==='Escape'&&!$('#order').hidden){menu(false);$('.sortBtn').focus()}if(e.key==='/'&&document.activeElement!==q&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();q.focus()}});
 function external(txt,src,ic,cls=''){return '<a class="act '+cls+'" href="'+src+'" target="_blank" rel="noopener noreferrer">'+icon(ic)+txt+'</a>'}
-function route(){
- let a=apps.find(x=>x.id===location.hash.slice(1));if(!a){if(modal.open)modal.close();return}
- const links=(a.web?external('Siteyi aç',a.web,'web','primary'):'')+(a.repo?external('GitHub','https://github.com/'+a.repo,'gh',a.web?'':'primary'):'')+(a.tweet?external('Gönderi','https://x.com/ardkaratas/status/'+a.tweet,'x'):'');
- $('.detail').innerHTML='<div class="dialogtop"><div class="row">'+logo(a)+'<div><h2 id="detailTitle">'+a.name+'</h2><span class="kind">'+a.os.map(k=>platforms[k]).join(' · ')+'</span></div></div><button class="circle close" aria-label="Kapat" autofocus>'+icon('close')+'</button></div>'+(a.shot?'<img alt="'+a.name+' ekran görüntüsü" class="shot" src="'+a.shot+'">':'')+'<p>'+(a.note||a.desc)+'</p><div class="actions">'+links+'</div>';
- $('.close').onclick=closeDetail;if(!modal.open)modal.showModal();modal.scrollTop=0
+const systems=$('#systems'), platform=$('#platform')
+let os='',activeId='',lastSession='',visitor=''
+const detected=(()=>{
+ const ua=navigator.userAgent
+ if(/Android/i.test(ua))return 'android'
+ if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return 'web'
+ if(/Windows/i.test(ua))return 'win'
+ if(/Macintosh/i.test(ua))return 'mac'
+ if(/Linux/i.test(ua))return 'linux'
+ return 'web'
+})()
+function systemMenu(open){
+ systems.hidden=!open
+ platform.setAttribute('aria-expanded',String(open))
 }
+function drawSystems(){
+ const names={'':'Platform',device:'Cihazıma uygun',...platforms}
+ platform.innerHTML=icon(os && os!=='device'?os:'devices')+'<span>'+names[os]+'</span>'+icon('down')
+ platform.classList.toggle('active',!!os)
+ systems.innerHTML=Object.entries(names).map(([key,name])=>'<button class="'+key+'" data-system="'+key+'" aria-pressed="'+(os===key)+'">'+icon(key && key!=='device'?key:'devices')+(key?name:'Tüm platformlar')+(os===key?icon('check'):'')+'</button>').join('')
+}
+platform.onclick=()=>{menu(false);systemMenu(systems.hidden)}
+systems.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ os=b.dataset.system;systemMenu(false);drawSystems();render();platform.focus()
+}
+for(const type of ['click','focusin'])document.addEventListener(type,e=>{if(!e.target.closest('.platformMenu'))systemMenu(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!systems.hidden){systemMenu(false);platform.focus()}})
+drawSystems()
+function track(kind,card=''){
+ if(!publicPage||get('optOut',false)||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return
+ try{
+  const day=new Date(Date.now()+10800000).toISOString().slice(0,10)
+  if(lastSession!==day){
+   const prev=get('browser',{})||{}
+   visitor=prev.day===day&&/^[a-f0-9]{32}$/.test(prev.key)?prev.key:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+   put('browser',{day,key:visitor});lastSession=day
+  }
+  const ref=document.referrer?new URL(document.referrer).hostname:''
+  const campaign=new URLSearchParams(location.search).get('utm_source')||''
+  const source=/(^|\.)(t\.co|x\.com|twitter\.com)$/i.test(ref)||/^(x|twitter)$/i.test(campaign)?'x':'other'
+  fetch('/x/event',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:JSON.stringify({kind,card,source,visitor})}).catch(()=>{})
+ }catch{}
+}
+if(publicPage){
+ const opt=$('#privacyOpt')
+ opt.checked=get('optOut',false)||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'
+ opt.disabled=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'
+ opt.onchange=()=>{
+  if(!put('optOut',opt.checked))notify('Tercih kaydedilemedi.')
+  if(opt.checked){visitor='';lastSession='';put('browser',null)}
+ }
+}
+const viewer=$('#viewer')
+viewer.querySelector('button').onclick=()=>viewer.close()
+viewer.onclick=e=>{if(e.target.tagName==='IMG'){viewer.classList.toggle('zoom');viewer.scrollTo(0,0)}}
+viewer.onclose=()=>{viewer.classList.remove('zoom');viewer.querySelector('img')?.remove()}
+function showShot(a){
+ const img=new Image()
+ img.alt=a.name+' ekran görüntüsü';img.onerror=()=>{if(img.isConnected&&viewer.open){viewer.close();$('.shareStatus').textContent='Görsel yüklenemedi.'}};img.src=a.shot;viewer.append(img)
+ viewer.showModal()
+}
+function openCard(id,from){
+ if(!apps.some(a=>a.id===id))return
+ lastTile=from
+ try{history.pushState({archiveItem:true},'','#'+id);route()}catch{location.hash=id}
+}
+function route(){
+ const a=apps.find(x=>x.id===location.hash.slice(1))
+ if(!a){activeId='';if(viewer.open)viewer.close();if(modal.open)modal.close();return}
+ if(activeId===a.id&&modal.open)return
+ activeId=a.id
+ const repo='https://github.com/'+a.repo
+ const m=a.github||{}
+ const release=m.release&&a.repo
+ const links=(a.web?external('Siteyi aç',a.web,'web','primary'):'')+
+  (release?external('Sürümler',repo+'/releases','release',a.web?'':'primary'):'')+
+  (a.repo?external('GitHub',repo,'gh',a.web||release?'':'primary'):'')+
+  (a.tweet?external('Gönderi','https://x.com/ardkaratas/status/'+a.tweet,'x'):'')
+ const facts=[]
+ if(Number.isInteger(m.stars))facts.push('<span class="stars">'+icon('star')+m.stars.toLocaleString('tr-TR')+' yıldız</span>')
+ if(m.license)facts.push('<span>Lisans · '+esc(m.license)+'</span>')
+ if(m.updated&&Number.isFinite(Date.parse(m.updated)))facts.push('<span>Son güncelleme · '+new Date(m.updated).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Istanbul'})+'</span>')
+ if(release)facts.push('<span>Sürüm · '+esc(m.release)+'</span>')
+ const shot=a.shot?'<button class="enlarge" aria-label="Görseli tam ekran aç"><img class="shot" alt="'+a.name+' ekran görüntüsü" src="'+(a.thumb||a.shot)+'">'+icon('expand')+'</button>':''
+ $('.detail').innerHTML='<div class="dialogtop"><div class="row">'+logo(a)+'<div><h2 id="detailTitle">'+a.name+'</h2><span class="kind">'+a.os.map(k=>platforms[k]).join(' · ')+'</span></div></div><button class="circle close" aria-label="Kapat" autofocus>'+icon('close')+'</button></div>'+shot+'<p class="summary">'+a.desc+'</p>'+(facts.length?'<div class="facts">'+facts.join('')+'</div>':'')+'<div class="actions">'+links+'</div><div class="shareRow"><button id="copyUrl">'+icon('copy')+'Bağlantıyı kopyala</button><button id="shareUrl">'+icon('share')+'Paylaş</button><span class="shareStatus" role="status"></span><input aria-label="Uygulama bağlantısı" class="copyFallback" readonly hidden></div>'
+ const url='https://ardakaratas.com.tr/x#'+a.id
+ const title=$('#detailTitle').textContent
+ const copy=async()=>{
+  try{await navigator.clipboard.writeText(url);$('.shareStatus').textContent='Kopyalandı'}
+  catch{const field=$('.copyFallback');field.value=url;field.hidden=false;field.focus();field.select();$('.shareStatus').textContent='Bağlantıyı seçip kopyala.'}
+ }
+ $('#copyUrl').onclick=copy
+ $('#shareUrl').onclick=async()=>{
+  if(navigator.share){
+   try{await navigator.share({title,text:title+' · Arda Karataş',url});return}
+   catch(e){if(e.name==='AbortError')return}
+  }
+  const box=$('.shareRow')
+  if(!box.querySelector('a'))box.insertAdjacentHTML('beforeend',external('X’te paylaş','https://twitter.com/intent/tweet?text='+encodeURIComponent(title)+'&url='+encodeURIComponent(url),'x'))
+  box.querySelector('a').focus()
+ }
+ if(shot){
+  $('.enlarge').onclick=()=>showShot(a)
+  $('.shot').onerror=event=>{
+   const img=event.currentTarget
+   if(img.getAttribute('src')!==a.shot)img.src=a.shot
+   else img.closest('button').hidden=true
+  }
+ }
+ $$('.actions a').forEach(link=>link.onclick=()=>track('out',a.id))
+ $('.close').onclick=closeDetail
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0;track('open',a.id)
+}
+
 function closeDetail(){if(history.state?.archiveItem)history.back();else{try{history.replaceState(null,'',location.href.split('#')[0]);route()}catch{location.hash=''}}}
 modal.oncancel=e=>{e.preventDefault();closeDetail()};modal.onclick=e=>{if(e.target===modal)closeDetail()};modal.onclose=()=>lastTile?.focus({preventScroll:true});
 window.addEventListener('hashchange',route);
 grid.onclick=e=>{let tile=e.target.closest('.card');if(!tile)return;let id=tile.dataset.id;
  if(e.target.closest('.save')){const ok=!saves.has(id);let index=[...grid.children].indexOf(tile);if(ok)saves.add(id);else saves.delete(id);
- let stored=put('saves',[...saves]);render();if(e.detail===0)($$('.save')[Math.min(index,$$('.save').length-1)]||$('.empty button')).focus({preventScroll:true});notify(stored?(ok?'Kaydedildi':'Kayıt kaldırıldı'):'Değişiklik sadece bu oturumda geçerli');return}
- lastTile=tile.querySelector('.peek');try{history.pushState({archiveItem:true},'','#'+id);route()}catch{location.hash=id}
+ let stored=put('saves',[...saves]);if(stored&&ok)track('save',id);render();if(e.detail===0)($$('.save')[Math.min(index,$$('.save').length-1)]||$('.empty button')).focus({preventScroll:true});notify(stored?(ok?'Kaydedildi':'Kayıt kaldırıldı'):'Değişiklik sadece bu oturumda geçerli');return}
+ openCard(id,tile.querySelector('.peek'))
 };
 updateSort();
 let last='',loading=false;
@@ -224,26 +417,38 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 function drawFolder(ids,cards){
  document.querySelectorAll('.folderArt image[data-slot]').forEach(el=>{
   const key=ids?.[Number(el.dataset.slot)]
-  const src=key && cards.find(c=>c.id===key)?.img
-  if(!src || src.endsWith('/folder.svg'))el.removeAttribute('href')
-  else if(el.getAttribute('href')!==src)el.setAttribute('href',src)
+  const a=key && cards.find(c=>c.id===key)
+  if(!a?.img || a.img.endsWith('/folder.svg')){
+   for(const attr of ['href','tabindex','role','aria-label'])el.removeAttribute(attr)
+   el.onclick=el.onkeydown=null
+   return
+  }
+  if(el.getAttribute('href')!==a.img)el.setAttribute('href',a.img)
+  const label=document.createElement('span');label.innerHTML=a.name
+  el.setAttribute('role','button');el.setAttribute('tabindex','0')
+  el.setAttribute('aria-label',label.textContent+' uygulamasını aç')
+  el.onclick=()=>openCard(a.id,el)
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
  })
 }
+
 async function refresh(){
  if(loading)return;loading=true;
  try{
  const res=await fetch('/x/archive.json',{cache:'no-store'});
  if(!res.ok)throw Error();
  const data=await res.json(),stamp=JSON.stringify(data);
- if(last===stamp)return;
+ if(last===stamp){if(document.querySelector('.newTag')&&apps.some(a=>Date.now()/1000-a.added>=604800&&Date.now()/1000-a.added<604920))render();return}
  $('.brand img').src=data.profile.img;$('link[rel=icon]').href=data.profile.img;
  $('.brand strong').textContent=data.profile.name;
  apps.length=0;
  for(const card of data.cards){
-   for(const key of ['name','category','desc','note'])card[key]=esc(card[key]);
+   for(const key of ['name','category','desc'])card[key]=esc(card[key]);
    apps.push(card)
  }
- drawFolder(data.folder,apps);render();route();last=stamp;
+ drawFolder(data.folder,apps);render()
+ if(!last)track('visit')
+ route();last=stamp;
  }catch{notify('Arşive ulaşılamadı. Bağlantı tekrar denenecek.')}
  finally{loading=false}
 }

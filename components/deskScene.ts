@@ -50,10 +50,22 @@ export function createDesk(canvas:HTMLCanvasElement, options:SceneOptions, first
   let az=defaultAz,el=defaultEl,targetAz=az,targetEl=el;
   let frameId=0, last=0, opacity=0;
   let painted=false;
+  let screenTimeout=false;
+  const firstScreenTimer=window.setTimeout(()=>{screenTimeout=true;request()},3200);
   let width=0,height=0,previousProject='';
   const video=document.createElement('video');
   video.loop=true;video.defaultMuted=true;video.muted=true;video.playsInline=true;
-  video.preload='auto';video.src=import.meta.env.BASE_URL+'linkten-demo.mp4';
+  video.preload='auto';
+  let filmLanguage:Language|undefined;
+  function selectFilm(lang:Language){
+    if(filmLanguage===lang)return;
+    filmLanguage=lang;
+    video.pause();
+    textures.delete('linkten');
+    if(overlayMat.map===movie){overlayMat.map=null;overlayMat.needsUpdate=true;opacity=0;}
+    video.src=import.meta.env.BASE_URL+(lang==='en'?'linkten-demo-en.mp4':'linkten-demo.mp4');
+    video.load();
+  }
   const movie=new T.VideoTexture(video);
   movie.colorSpace=T.SRGBColorSpace;
   const sample=surface(42,24);
@@ -131,7 +143,6 @@ export function createDesk(canvas:HTMLCanvasElement, options:SceneOptions, first
     video.requestVideoFrameCallback(onVideoFrame);
   };
   if(typeof video.requestVideoFrameCallback==='function')video.requestVideoFrameCallback(onVideoFrame);
-  video.load();
 
   let drag: null|{x:number;y:number;az:number;el:number;id:number}=null;
   let moved=false;
@@ -236,7 +247,11 @@ export function createDesk(canvas:HTMLCanvasElement, options:SceneOptions, first
     board.led.color.set(v?'#172536':'#192435');
     board.side.color.set(v?'#679cd9':'#51627a');
     renderer.render(scene,camera);
-    if(!painted && (left.map || sideFailed)){painted=true;requestAnimationFrame(firstFrame);}
+    if(!painted && (screenTimeout || ((left.map || sideFailed) && to && opacity===1))){
+      painted=true;
+      clearTimeout(firstScreenTimer);
+      requestAnimationFrame(firstFrame);
+    }
 
     if((!video.paused&& typeof video.requestVideoFrameCallback!=='function') || Math.abs(lightColor.r-targetColor.r)+Math.abs(lightColor.g-targetColor.g)+Math.abs(lightColor.b-targetColor.b)>.006 || Math.abs(luminance-targetLuma)>.003 || zooming || opacity!==to || Math.abs(targetAz-az)+Math.abs(targetEl-el)>.0003) request();
   }
@@ -244,7 +259,7 @@ export function createDesk(canvas:HTMLCanvasElement, options:SceneOptions, first
     if(width===canvas.clientWidth && height===canvas.clientHeight){request();return;}
     width=canvas.clientWidth;height=canvas.clientHeight;
     if(!width||!height)return;
-    renderer.setPixelRatio(Math.min(2.65,Math.max(2,window.devicePixelRatio),2200/width));
+    renderer.setPixelRatio(Math.min(innerWidth<=760?1.5:2.65,Math.max(2,window.devicePixelRatio),2200/width));
     renderer.setSize(width,height,false);
     request();
   }
@@ -286,6 +301,7 @@ export function createDesk(canvas:HTMLCanvasElement, options:SceneOptions, first
 
   function update(next:SceneOptions) {
     options=next;
+    selectFilm(next.lang);
     updateSide();
     syncMovie();
     const dark=next.dark;
@@ -314,6 +330,7 @@ export function createDesk(canvas:HTMLCanvasElement, options:SceneOptions, first
     update,reset,zoom,
     rotate(dx:number,dy:number){targetAz=clamp(targetAz+dx,-1.38,1.38);targetEl=clamp(targetEl+dy,.075,1.27); request();},
     dispose(){
+      clearTimeout(firstScreenTimer);
       disposed=true;ob.disconnect();view.disconnect();cancelAnimationFrame(frameId);video.removeEventListener('loadeddata',onFilm);video.removeEventListener('timeupdate',onFilm);
       video.removeEventListener('seeked',onFilm);video.pause();video.removeAttribute('src');video.load();
       document.removeEventListener('visibilitychange',onVisible);pref.removeEventListener('change',onPreference);

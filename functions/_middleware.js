@@ -30,8 +30,8 @@ export async function onRequest({request, next}) {
   if (!['GET','HEAD'].includes(request.method)) return failure(405);
   const path = url.pathname.slice(3);
   if (!path) {
-    url.pathname = '/x';
-    return Response.redirect(url.toString(), 308);
+    url.pathname = '/paylasimlar';
+    return Response.redirect(url.toString(), 301);
   }
   const json = path === 'archive.json';
   if (!json && !file.test(path)) return failure(404);
@@ -47,6 +47,7 @@ export async function onRequest({request, next}) {
       'X-Content-Type-Options': 'nosniff',
       'X-Robots-Tag': 'noindex',
     });
+    if(json)headers.set('X-Archive-Source','public-x');
     return new Response(request.method === 'HEAD' ? null : res.body, {headers});
   } catch {
     return failure(502);

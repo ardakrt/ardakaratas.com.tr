@@ -1,29 +1,88 @@
+import {site,record} from './data/site';
+import {flushSync} from 'react-dom';
+import {localizedPreview} from './data/preview';
+import {localCard} from './components/archive/locale.js';
+import {updateMetadata} from './metadata';
+import {archiveFor,homeFor,localizedUrl,isArchivePath} from './archivePath';
+import {ArchivePage} from './components/archive/ArchivePage';
+import {SiteNav} from './components/SiteNav';
 import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {ArrowUpRight, Check, Copy, FolderGit2, Globe, LayoutGrid, Link2, Mail, Moon, Search, Sun} from 'lucide-react';
+import {ChevronDown, Maximize2, X, ArrowUpRight, Check, Copy, FolderGit2, Globe, LayoutGrid, Link2, Mail, Moon, Sun} from 'lucide-react';
 import {Desk} from './components/Desk';
 import {CommandPalette} from './components/CommandPalette';
+import {onLogoLoad} from './components/logoSurface';
+import {LatestShares,ProjectPlatforms,type SharedApp} from './components/LatestShares';
+import platformSymbols from './components/platforms.svg?raw';
 import {DICTIONARY, PROFILE, PROJECTS, SOCIAL_LINKS} from './data/portfolio';
 import type {CommandItem, Language, Theme} from './types';
 
 function preference(key:string) {
+  if(site?.draft)return key==='lang'?site.lang:site.theme;
   try {return localStorage.getItem('user_'+key);} catch {return null;}
 }
 function readLang():Language {
+  if(/^\/en(?:\/|$)/.test(location.pathname))return 'en';
   const saved=preference('lang');
   if(saved==='en'||saved==='tr')return saved;
-  return navigator.languages.some(l=>l.toLowerCase().startsWith('tr'))?'tr':'en';
+  return /^en(?:-|$)/i.test(navigator.languages?.[0]||navigator.language)?'en':'tr';
 }
-function navigate(id:string){
+function homeHash(id:string){
   if(id && location.hash!=='#'+id)location.hash=id;
   else if(!id){
     if(location.hash)location.hash='';
     window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   } else document.getElementById('work-'+id)?.scrollIntoView({block:'nearest'});
 }
+type Archive={edge?:boolean;profile:{img:string};cards:SharedApp[]};
+function useArchive(){
+  const [archive,setArchive]=useState<Archive>();
+  const [failed,setFailed]=useState(false);
+  const [attempt,setAttempt]=useState(0);
+  const retry=useCallback(()=>{setFailed(false);setAttempt(n=>n+1)},[]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    let busy=false;
+    async function load(){
+      if(document.hidden||busy)return;
+      busy=true;
+      try{
+        const response=await fetch(site?.draft?'/admin/archive.json':'/x/archive.json',{signal:controller.signal,cache:'no-cache'});
+        if(!response.ok)throw Error();
+        const next:Archive=await response.json();
+        if(!next.profile?.img?.startsWith('/x/assets/')||!Array.isArray(next.cards))throw Error();
+        next.edge=!site && response.headers.get('X-Archive-Source')==='public-x';
+        setFailed(false);
+        setArchive(prev=>JSON.stringify(prev)===JSON.stringify(next)?prev:next);
+      }catch{if(!controller.signal.aborted)setFailed(true)}
+      finally{busy=false}
+    }
+    load();
+    const timer=window.setInterval(load,60000);
+    window.addEventListener('focus',load);
+    document.addEventListener('visibilitychange',load);
+    return ()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',load)};
+  },[attempt]);
+  return {archive,failed:failed&&!archive,retry};
+}
 const newTab={target:'_blank',rel:'noopener noreferrer'};
 
 export default function App(){
+  const {archive,failed,retry}=useArchive();
   const [lang,setLang]=useState<Language>(readLang);
+  const zoom=useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{
+    const path=(isArchivePath(location.pathname)?archiveFor:homeFor)(lang);
+    if(location.pathname!==path)history.replaceState(history.state,'',path+location.search+location.hash);
+  },[lang]);
+  const toggleLanguage=useCallback(()=>{
+    const next=lang==='tr'?'en':'tr';
+    const url=new URL(location.href);
+    url.pathname=(isArchivePath(url.pathname)?archiveFor:homeFor)(next);
+    if(site?.draft)url.searchParams.set('lang',next);
+    history.replaceState(history.state,'',url);
+    try{if(!site?.draft)localStorage.setItem('user_lang',next)}catch{}
+    setLang(next);
+  },[lang]);
   const [theme,setTheme]=useState<Theme>(()=>preference('theme')==='light'?'light':'dark');
   const [hash,setHash]=useState(()=>location.hash.slice(1));
   const [hover,setHover]=useState('');
@@ -31,17 +90,72 @@ export default function App(){
   const [copied,setCopied]=useState('');
   const timer=useRef<number>(0);
   const tr=lang==='tr',t=DICTIONARY[lang];
-  const selected=PROJECTS.find(p=>p.id===hash);
+  const [isArchive,setArchivePage]=useState(()=>isArchivePath(location.pathname));
+  const selected=isArchive?undefined:PROJECTS.find(p=>p.id===hash);
+  const sectionJump=useRef(true);
+  const currentPage=useRef(isArchive);
+  const syncLocation=useCallback((fromLink=false)=>{
+    const next=isArchivePath(location.pathname);
+    const hash=location.hash.slice(1);
+    const changed=next!==currentPage.current;
+    const commit=()=>{
+      currentPage.current=next;
+      setLang(location.pathname.startsWith('/en/')?'en':'tr');
+      sectionJump.current=changed;
+      setHash(hash);
+      setHover('');
+      setCommandOpen(false);
+      setArchivePage(next);
+      if(changed||(fromLink&&!hash))window.scrollTo({top:0,behavior:'instant'});
+    };
+    if(!changed||!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden){
+      commit();
+      return;
+    }
+    // The URL is already updated. A second navigation can supersede this snapshot.
+    const url=location.href;
+    const motion=document.startViewTransition(()=>{
+      if(location.href===url)flushSync(commit);
+    });
+    // A quick Back/Forward can legally interrupt a pending capture.
+    void motion.ready.catch(error=>{
+      if(error.name!=='AbortError')console.warn('Page transition unavailable',error);
+    });
+  },[]);
+  const goTo=useCallback((path:string)=>{
+    const nextArchive=isArchivePath(path.split('#')[0]);
+    const sameSection=nextArchive===(isArchivePath(location.pathname));
+    if(site?.draft){
+      const target=new URL(path,location.href);
+      target.search=location.search;
+      path=target.pathname+target.search+target.hash;
+    }
+    if(location.pathname+location.search+location.hash!==path){
+      history.pushState(nextArchive&&sameSection&&path.includes('#')?{archiveItem:true}:null,'',path);
+    }
+    syncLocation(true);
+    if(sameSection&&nextArchive)window.dispatchEvent(new Event('archive-route'));
+  },[syncLocation]);
+  const navigate=useCallback((id:string)=>{
+    if(location.pathname!==homeFor(lang))goTo(homeFor(lang)+(id?'#'+id:''));
+    else homeHash(id);
+  },[goTo,lang]);
+  useEffect(()=>{record(isArchive?'archive':'home','visit')},[isArchive]);
+  useEffect(()=>{if(selected)record('home','open',selected.id)},[selected]);
   const active=hover || selected?.id || 'linkten';
 
   useLayoutEffect(()=>{
     document.documentElement.lang=lang;
     document.documentElement.classList.toggle('dark',theme==='dark');
-    try{localStorage.setItem('user_lang',lang);localStorage.setItem('user_theme',theme);}catch{}
+    try{if(!site?.draft)localStorage.setItem('user_theme',theme);}catch{}
   },[lang,theme]);
   useEffect(()=>{
-    const change=()=>{setHash(location.hash.slice(1));setHover('');};
+    const change=()=>syncLocation();
+    // A history traversal can fire both events. Only the first needs to change pages.
+    const hashChange=()=>{if(currentPage.current===isArchivePath(location.pathname))change()};
     const key=(e:KeyboardEvent)=>{
+      if(zoom.current?.open)return;
+      if(document.querySelector('.archive-body')?.shadowRoot?.querySelector('dialog[open]'))return;
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
         e.preventDefault();setCommandOpen(open=>!open);
       }else if(e.key==='Escape'&&!commandOpen&&selected){
@@ -49,22 +163,29 @@ export default function App(){
         navigate('projeler');
       }
     };
-    window.addEventListener('hashchange',change);
+    window.addEventListener('popstate',change);
+    window.addEventListener('hashchange',hashChange);
     window.addEventListener('keydown',key);
-    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',key);};
-  },[selected,commandOpen]);
-  useEffect(()=>{
-    document.title=(selected?selected.name+' · ':'')+PROFILE.name;
-    if(!hash)return;
+    return ()=>{window.removeEventListener('popstate',change);window.removeEventListener('hashchange',hashChange);window.removeEventListener('keydown',key);};
+  },[selected,commandOpen,syncLocation,navigate]);
+  useLayoutEffect(()=>{
+    updateMetadata(lang,isArchive,selected);
+    const switched=sectionJump.current;
+    sectionJump.current=false;
+    if(isArchive||!hash)return;
     const item=document.getElementById('work-'+hash);
     if(!item)return;
+    if(switched){
+      item.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     const id=requestAnimationFrame(()=>{
       const box=item.getBoundingClientRect();
-      if(box.top<0 || (selected && box.bottom>innerHeight-24) || box.top>innerHeight-64)
+      if(hash==="projeler" || box.top<90 || (selected && box.bottom>innerHeight-24) || box.top>innerHeight-64)
         item.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
     return ()=>cancelAnimationFrame(id);
-  },[hash,selected]);
+  },[hash,selected,isArchive,tr]);
 
   const copy=useCallback(async (value:string,kind:string)=>{
     try{
@@ -74,9 +195,35 @@ export default function App(){
     }catch{window.prompt(tr?'Kopyalamak için metni seç':'Select text to copy',value);}
   },[tr]);
   const handleCopyEmail=useCallback(()=>copy(PROFILE.email,'mail'),[copy]);
-  const handleCopyLink=useCallback(()=>copy(location.href,'link'),[copy]);
+  const handleCopyLink=useCallback(()=>{
+    const url=new URL(location.href);
+    if(site?.draft)url.search='';
+    if(!tr)url.pathname=isArchive?'/en/paylasimlar/':'/en/';
+    return copy(url.href,'link');
+  },[copy,tr,isArchive]);
   const commandItems = useMemo<CommandItem[]>(() => {
+    const shared=archive?.cards.filter(card=>!PROJECTS.some(proj=>proj.id===card.id))??[];
     return [
+      ...PROJECTS.map((proj) => ({
+        id: 'proj-'+proj.id,
+        label: proj.name,
+        hint: proj.tagline[lang],
+        group: t.projects,
+        keywords: [...proj.tags,proj.description[lang]],
+        image: proj.icon,
+        icon: FolderGit2,
+        action: () => navigate(proj.id),
+      })),
+      ...shared.map(item=>localCard(item,!tr)).map(card=>({
+        id:'archive-'+card.id,
+        label:card.name,
+        hint:card.category,
+        group:tr?'Paylaştıklarım':'My finds',
+        keywords:[card.category,card.desc,'X','arşiv','app'],
+        image:card.img,
+        icon:LayoutGrid,
+        action:()=>goTo(archiveFor(lang)+'#'+encodeURIComponent(card.id))
+      })),
       {
         id: 'copy-email',
         label: t.copyEmail,
@@ -103,13 +250,21 @@ export default function App(){
         icon: LayoutGrid,
         action: () => navigate(''),
       },
-      {
+      ...(PROJECTS.length?[{
         id: 'tab-projects',
         label: t.projects,
         group: t.commandNavigation,
         keywords: ['projects', 'projeler', 'work'],
         icon: FolderGit2,
         action: () => navigate('projeler'),
+      }]:[]),
+      {
+        id: 'archive',
+        label: tr?'Paylaştıklarım':'My finds',
+        group: t.commandNavigation,
+        keywords: ['x','archive','arşiv','paylaşım','uygulama'],
+        icon: LayoutGrid,
+        action: () => goTo(archiveFor(lang)),
       },
       {
         id: 'send-email',
@@ -119,15 +274,6 @@ export default function App(){
         icon: Mail,
         action: () => {location.href='mailto:'+PROFILE.email;},
       },
-      ...PROJECTS.map((proj) => ({
-        id: `proj-${proj.id}`,
-        label: proj.name,
-        hint: proj.tagline[lang],
-        group: t.projects,
-        keywords: proj.tags,
-        icon: proj.repo ? FolderGit2 : Globe,
-        action: () => navigate(proj.id),
-      })),
       {
         id: 'toggle-theme',
         label: theme === 'dark' ? t.switchToLight : t.switchToDark,
@@ -142,7 +288,7 @@ export default function App(){
         group: t.commandPreferences,
         keywords: ['language', 'dil', 'english', 'türkçe', 'ingilizce', 'tr', 'en'],
         icon: Globe,
-        action: () => setLang((prev) => (prev === 'tr' ? 'en' : 'tr')),
+        action: toggleLanguage,
       },
       ...SOCIAL_LINKS.map((link) => ({
         id: `social-${link.platform}`,
@@ -154,16 +300,28 @@ export default function App(){
         action: () => window.open(link.url, '_blank', 'noopener,noreferrer'),
       })),
     ];
-  }, [handleCopyEmail, handleCopyLink, lang, t, theme, selected]);
+  }, [handleCopyEmail, handleCopyLink, lang, t, theme, selected, archive, navigate, goTo]);
 
 
   return <>
-    <main className="home">
+    {commandOpen&&<div className="find-shade" aria-hidden="true"/>}
+    <SiteNav lang={lang} theme={theme} onArchive={()=>goTo(archiveFor(lang))} page={isArchive?'archive':selected||hash==='projeler'?'projects':'home'}
+      avatar={archive?.profile.img} searching={commandOpen}
+      searchBox={<CommandPalette open={commandOpen} onOpen={()=>setCommandOpen(true)}
+        onClose={()=>setCommandOpen(false)} items={commandItems} lang={lang}/>}
+      onLanguage={toggleLanguage}
+      onTheme={()=>setTheme(theme==='dark'?'light':'dark')} onHome={()=>navigate('')}
+      onProjects={()=>{
+        if(isArchive||hash!=='projeler')navigate('projeler');
+        else document.getElementById('work-projeler')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+      }}/>
+    <main className={isArchive?'home':'home portfolio'}>
+      <div className="page-section" key={isArchive?'archive':'home'}>
+      {isArchive?<ArchivePage data={archive} failed={failed} retry={retry} lang={lang} theme={theme}/>:<>
       <header className="hello">
         <div className="intro">
           <div className="signature">
-            <img src={import.meta.env.BASE_URL+'avatar.jpg'} alt="" width="56" height="56"/>
-            <h1>Arda Karataş</h1>
+            <h1>{PROFILE.name}</h1>
           </div>
           <p>{PROFILE.bio[lang]}</p>
           <div className="mail">
@@ -173,77 +331,63 @@ export default function App(){
             </button>
           </div>
         </div>
-        <div className="studio"><Desk theme={theme} lang={lang} project={active}/></div>
+        {site?.sections.desk!==false&&<div className="studio"><Desk theme={theme} lang={lang} project={active}/></div>}
       </header>
-      <section id="work-projeler" aria-labelledby="projects-heading">
+      {PROJECTS.length>0&&<section id="work-projeler" aria-labelledby="projects-heading">
+        <div aria-hidden="true" dangerouslySetInnerHTML={{__html:platformSymbols}}/>
         <h2 id="projects-heading">{tr?'Projelerim':'My projects'}</h2>
         <ul className="works" onPointerLeave={()=>setHover('')}>
           {PROJECTS.map(project=>{
-            const {id,name,repo,url}=project;
+            const {id,name,repo}=project;
+            const url=localizedUrl(id,project.url,lang);
             const open=id===selected?.id;
-            return <li key={id} id={'work-'+id} data-project={id}
+            const preview=localizedPreview(id,lang,{shot:project.preview},project.preview.startsWith('/x/assets/')?{shot:project.preview}:undefined);
+            return <li key={id} id={'work-'+id} data-project={id} className={open?"expanded":undefined}
               onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(id);}}
               onFocus={e=>{if(e.target.matches(':focus-visible'))setHover(id);}}
               onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHover('');}}>
               <div className="line">
                 <button className="work" id={'title-'+id} aria-expanded={open} aria-controls={'detail-'+id}
                   onClick={()=>navigate(open?'projeler':id)}>
-                  <img src={project.icon} alt="" width={40} height={40}/>
+                  <img src={project.icon} onLoad={onLogoLoad} alt="" width={40} height={40}/>
                   <span className="summary"><strong>{name}</strong><span>{project.tagline[lang]}</span></span>
+                  <ProjectPlatforms os={project.os??archive?.cards.find(app=>app.id===id)?.os}/>
+                  <ChevronDown className="disclose" size={18} strokeWidth={1.65}/>
                 </button>
-                <a className="external" href={url} {...newTab} aria-label={name+' · '+(repo?'GitHub':'linkten.app')}>
-                  <span>{repo?'GitHub':'linkten.app'}</span><ArrowUpRight size={15} strokeWidth={1.7}/>
-                </a>
               </div>
-              <div id={'detail-'+id} hidden={!open}>
-                {open&&<div className="detail">
-                  <p>{project.description[lang]}</p>
-                  <a href={url} {...newTab} aria-label={name+' · '+(repo?'GitHub':'linkten.app')}>
-                    <img src={project.preview} width={project.previewSize[0]} height={project.previewSize[1]} alt={project.tagline[lang]}/>
-                  </a>
-                  <div className="detail-links">
-                    <a href={url} {...newTab}>{repo?(tr?'GitHub’da incele':'View on GitHub'):'linkten.app'} <ArrowUpRight size={14}/></a>
-                    <button onClick={handleCopyLink}><Link2 size={14}/>{copied==='link'?t.copiedLinkToast:tr?'Bağlantıyı kopyala':'Copy link'}</button>
+              <div id={'detail-'+id} hidden={!open} className="detail">
+                {open&&<>
+                  <div className="detail-copy">
+                    <p>{project.description[lang]}</p>
+                    <div className="detail-links">
+                      <a href={url} onClick={()=>record('home','out',id)} {...newTab}>{repo?(tr?'GitHub’da incele':'View on GitHub'):new URL(url).hostname} <ArrowUpRight size={16}/></a>
+                      <button onClick={handleCopyLink} title={t.copyLink}>{copied==='link'?<Check size={16}/>:<Link2 size={16}/>}{copied==='link'?t.copiedLinkToast:tr?'Bağlantıyı kopyala':'Copy link'}</button>
+                    </div>
                   </div>
-                </div>}
+                  {preview.shot&&<><button className="project-shot" onClick={()=>zoom.current?.showModal()} aria-label={name+(tr?' görselini büyüt':' · Enlarge screenshot')}>
+                    <img src={preview.thumb||preview.shot} width={project.previewSize[0]} height={project.previewSize[1]} alt={project.tagline[lang]}/>
+                    <Maximize2 size={16}/>
+                  </button>
+                  <dialog className="project-zoom" ref={zoom} aria-label={name} onClick={e=>{if(e.target===e.currentTarget)zoom.current?.close()}}>
+                    <button autoFocus onClick={()=>zoom.current?.close()} aria-label={t.closeLabel}><X size={21}/></button>
+                    <img src={preview.shot} alt={project.tagline[lang]}/>
+                  </dialog></>}
+                </>}
               </div>
             </li>;
           })}
         </ul>
-      </section>
-      <footer>
+      </section>}
+      {site?.sections.latest!==false&&<LatestShares cards={archive?.cards} lang={lang} goTo={goTo} failed={failed} retry={retry}/>}
+      </>}
+      </div>
+      {SOCIAL_LINKS.length>0&&<footer>
         <nav aria-label={t.commandSocials}>
           {SOCIAL_LINKS.map(s=><a href={s.url} key={s.platform} {...newTab}>{s.platform}</a>)}
+          <a href={'mailto:'+PROFILE.email}>{tr?'E-posta':'Email'}</a>
         </nav>
-        <div className="prefs">
-          <button className="shortcut" onClick={()=>setCommandOpen(true)} title={t.quickActions} aria-label={t.quickActions}>
-            <Search size={16}/><kbd>{/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd>
-          </button>
-          <button onClick={()=>setLang(tr?'en':'tr')} aria-label={t.switchLanguage} title={t.switchLanguage}>{tr?'EN':'TR'}</button>
-          <button onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={theme==='dark'?t.switchToLight:t.switchToDark} title={theme==='dark'?t.lightModeLabel:t.darkModeLabel}>
-            {theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}
-          </button>
-        </div>
-      </footer>
+      </footer>}
       <span role="status" className="sr-only">{copied==='mail'?t.copiedEmailToast:copied==='link'?t.copiedLinkToast:''}</span>
     </main>
-      <CommandPalette
-        open={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        items={commandItems}
-        lang={lang}
-        labels={{
-          placeholder: t.commandPlaceholder,
-          emptyText: t.noResults,
-          close: t.closeLabel,
-          closeHint: t.commandCloseHint,
-          clear: t.clearLabel,
-          navigate: t.commandNavigateHint,
-          select: t.commandSelectHint,
-          results: t.commandResultsLabel,
-        }}
-      />
-
-
   </>;
 }

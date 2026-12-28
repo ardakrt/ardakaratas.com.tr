@@ -18,10 +18,20 @@
 </head>
 <body>
   <main>
-    <img src="/avatar.jpg" width="52" height="52" alt="">
+    <img src="/x/assets/9138f299d829571b1584db4fddd6320b.png" width="52" height="52" alt="">
     <p>404</p>
     <h1>Sayfa bulunamadı</h1>
     <a href="/">Ana sayfaya dön</a>
   </main>
+  <script>
+    if(/^\/en(?:\/|$)/.test(location.pathname)){
+      document.documentElement.lang='en';
+      document.title='Page not found · Arda Karataş';
+      document.querySelector('h1').textContent='Page not found';
+      const back=document.querySelector('a');
+      back.href='/en/';
+      back.textContent='Back home';
+    }
+  </script>
 </body>
 </html>

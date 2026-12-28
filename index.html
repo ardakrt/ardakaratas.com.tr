@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="tr" class="dark">
 <head>
-  <meta charset="UTF-8"/>
+  <meta charset="UTF-8">
+  <style>html{background:#e9eaec;color-scheme:light}html.dark{background:#101113;color-scheme:dark}</style>
+  <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('user_theme')!=='light')}catch{}</script>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="image" href="/x/assets/profile.png">
+  <link rel="preload" as="fetch" href="/x/archive.json" crossorigin>
+
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="author" content="Arda Karataş"/>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
@@ -42,16 +49,17 @@
     "https://github.com/ardakrt"
   ],
   "jobTitle": "Software Developer",
-  "image": "https://ardakaratas.com.tr/avatar.jpg"
+  "image": "https://ardakaratas.com.tr/x/assets/profile.png"
 }
   </script>
   <title>Arda Karataş</title>
-  <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('user_theme')!=='light')}catch{}</script>
+
   <script>
     const poster=document.createElement('link');
     poster.rel='preload';poster.as='image';
-    let lang=navigator.languages.some(l=>l.toLowerCase().startsWith('tr'))?'tr':'en';
-    try{lang=localStorage.getItem('user_lang')||lang}catch{}
+    let lang=/^en(?:-|$)/i.test(navigator.languages?.[0]||navigator.language)?'en':'tr';
+    try{const saved=localStorage.getItem('user_lang');if(saved==='en'||saved==='tr')lang=saved}catch{}
+    if(document.documentElement.lang==='en')lang='en';
     poster.href='%BASE_URL%desk-'+(lang==='en'?'en-':'')+(document.documentElement.classList.contains('dark')?'dark':'light')+'.png';
     document.head.append(poster);
   </script>

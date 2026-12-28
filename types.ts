@@ -30,11 +30,13 @@ export interface Project {
   url: string;
   featured?: boolean;
   icon: string;
+  os?:string[];
   preview: string;
   previewSize: [number, number];
 }
 
 export interface CommandItem {
+  image?: string;
   id: string;
   label: string;
   hint?: string;

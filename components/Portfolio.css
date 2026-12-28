@@ -1,0 +1,89 @@
+/* Keep the navigation and footer in normal flow when the content grows. */
+#root:has(> .portfolio){display:flex;min-height:100svh;flex-direction:column}
+.home.portfolio{
+  display:flex;flex:1;flex-direction:column;margin-block:0;
+  --tile:var(--light-surface);--tile-line:var(--light-line);
+  --section-space:clamp(28px,4svh,56px)
+}
+.dark .portfolio{--tile:#17181b;--tile-line:#393c43}
+.portfolio .page-section{padding-bottom:var(--section-space)}
+.portfolio footer{margin-top:auto}
+.project-platforms{
+  margin-left:auto;display:flex;align-items:center;gap:11px;color:var(--secondary);
+  flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round
+}
+.project-platforms+.disclose{margin-left:14px}
+.latest{margin-top:var(--section-space)}
+.latest-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.latest-heading h2{margin:0}
+.latest-heading a{
+  display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  color:var(--text);font-size:14px;font-weight:580;white-space:nowrap
+}
+.latest-heading a:hover,.latest-error button:hover{color:var(--mark)}
+.latest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.latest-link,.latest-placeholder{
+  height:100%;background:var(--tile);border:1px solid var(--tile-line);border-radius:16px
+}
+.latest-placeholder{min-height:156px}
+.latest-link{
+  display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px 12px;
+  align-content:start;align-items:center;padding:18px;
+  transition:border-color .18s,box-shadow .18s
+}
+.latest-link>img{width:42px;height:42px;border-radius:23%;object-fit:contain}
+.latest-label{display:grid;gap:2px;overflow-wrap:anywhere}
+.latest-label strong{font-size:17px;line-height:1.3;font-weight:690;letter-spacing:-.025em}
+.latest-label>span{color:var(--secondary);font-size:13px;font-weight:540}
+.latest-link>svg{color:var(--secondary)}
+.latest-desc{grid-column:1/-1;color:var(--text);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.latest-link:focus-visible{border-radius:16px}
+.latest-error{color:var(--text);font-size:15px}
+.latest-error button{margin-inline-start:10px;text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){
+  .latest-link:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--tile-line));box-shadow:0 6px 18px #00000009}
+  .latest-link:hover>svg,.work:hover .project-platforms{color:var(--ink)}
+}
+@media(min-width:701px){
+  .home.portfolio{
+    width:min(1024px,calc(100% - 80px));
+    --section-space:clamp(24px,calc(14svh - 120px),64px);
+    padding-block:clamp(22px,calc(12svh - 100px),66px) clamp(14px,calc(5svh - 36px),26px)
+  }
+  .portfolio .page-section{
+    flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly
+  }
+  .portfolio .hello{min-height:clamp(234px,28vw,322px)}
+  .portfolio .desk-inline{left:-14px}
+  .portfolio #work-projeler{margin-top:var(--section-space)}
+  .portfolio .work[aria-expanded=false]{padding-block:clamp(12px,calc(2.5svh - 13px),19px)}
+  .portfolio footer{padding-top:12px}
+}
+@media(max-width:940px){
+  .latest-link{padding:15px;gap:12px 9px}
+}
+@media(max-width:760px){
+  .latest-grid{grid-template-columns:1fr;gap:10px}
+  .latest-placeholder{min-height:74px}
+  .latest-link{grid-template-columns:40px minmax(0,1fr) auto;gap:5px 12px;padding:14px}
+  .latest-link>img,.latest-link>svg{grid-row:1/3}
+  .latest-link>img{width:40px;height:40px}
+  .latest-link>svg{grid-column:3}
+  .latest-desc{grid-column:2;line-height:1.45}
+  .latest-label>span{display:none}
+  .latest-heading{margin-bottom:12px}
+  .latest-heading h2{font-size:20px}
+  .latest-heading a{font-size:13px;gap:4px}
+  .project-platforms{gap:7px}
+  .project-platforms+.disclose{margin-left:0}
+  .project-platforms svg{width:14px;height:14px}
+}
+@media(max-width:480px){
+  .portfolio .work{gap:10px}
+  .portfolio .summary{min-width:0;overflow-wrap:anywhere}
+  .latest-label strong{font-size:16px}
+}
+@media(max-width:360px){
+  .latest-heading h2{font-size:18px}
+  .latest-heading a{font-size:12px}
+}

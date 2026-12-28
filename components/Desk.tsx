@@ -22,16 +22,42 @@ export function Desk({theme,lang,project}:Props){
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     let disposed=false;
-    import('./deskScene').then(({createDesk})=>{
-      if(disposed||!canvas.current)return;
-      scene.current=createDesk(canvas.current,options.current,()=>{
-        if(!disposed)setReady(true);
-      });
-    }).catch(error=>{
-      console.warn('WebGL',error);
-      if(!disposed)setFallback(true);
-    });
-    return ()=>{disposed=true;scene.current?.dispose();scene.current=null;};
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+    if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType||'')){
+      setFallback(true);
+      return;
+    }
+    let start=0;
+    const load=async()=>{
+      const el=canvas.current;
+      if(disposed||!el)return;
+      try{
+        // Use the same context as WebGLRenderer, without allocating a probe canvas.
+        if(!el.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})){
+          setFallback(true);
+          return;
+        }
+        const {createDesk}=await import('./deskScene');
+        if(disposed||canvas.current!==el)return;
+        scene.current=createDesk(el,options.current,()=>{if(!disposed)setReady(true)});
+      }catch(error){
+        console.warn('WebGL',error);
+        if(!disposed)setFallback(true);
+      }
+    };
+    const schedule=()=>{
+      const delay=matchMedia('(prefers-reduced-motion:reduce)').matches?0:440;
+      start=window.setTimeout(load,delay);
+    };
+    const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){
+        observer?.disconnect();
+        schedule();
+      }
+    }):null;
+    if(observer&&canvas.current)observer.observe(canvas.current);
+    else schedule();
+    return ()=>{disposed=true;observer?.disconnect();clearTimeout(start);scene.current?.dispose();scene.current=null;};
   },[]);
   useLayoutEffect(()=>{
     options.current={dark:theme==='dark',project:current,paused,lang};
@@ -53,9 +79,9 @@ export function Desk({theme,lang,project}:Props){
     if(e.key==='Home'){e.preventDefault();scene.current?.reset();}
   };
   return <>
-    <div className="desk-inline">
-      {!ready&&<img alt={fallback?title:''} src={posters[lang][theme]}/>}
-      {!fallback&&<canvas ref={canvas} role="img" aria-label={title+'. '+hint} title={hint} tabIndex={0}
+    <div className="desk-inline" data-ready={ready}>
+      <img alt={fallback?title:''} src={posters[lang][theme]} draggable={false}/>
+      {!fallback&&<canvas ref={canvas} role="img" aria-label={title+'. '+hint} title={hint} tabIndex={ready?0:-1}
           onKeyDown={key} onDoubleClick={()=>scene.current?.reset()}/>}
     </div>
     {ready && current==='linkten' && <div className="desk-play">

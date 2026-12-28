@@ -115,19 +115,6 @@ function track(kind,card=''){
   fetch('/x/event',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:JSON.stringify({kind,card,source,visitor})}).catch(()=>{})
  }catch{}
 }
-function enableCounters(enabled){
- publicPage=enabled
- const opt=$('#privacyOpt')
- opt.parentElement.hidden=!enabled
- if(!enabled)return
- opt.nextElementSibling.textContent=english?'Exclude my visits from anonymous stats':'Ziyaretlerimi anonim istatistiklere katma'
- opt.checked=get('optOut',false)||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'
- opt.disabled=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'
- opt.onchange=()=>{
-  if(!put('optOut',opt.checked))notify('Tercih kaydedilemedi.')
-  if(opt.checked){visitor='';lastSession='';put('browser',null)}
- }
-}
 const viewer=$('#viewer')
 viewer.querySelector('button').onclick=()=>viewer.close()
 viewer.onclick=e=>{if(e.target.tagName==='IMG'){const zoom=viewer.classList.toggle('zoom')
@@ -283,7 +270,7 @@ function update(data,failed=false,retry=()=>{}){
    $('.empty button').onclick=resetFilters
    grid.classList.add('loaded')
  }
- enableCounters(data.edge===true)
+ publicPage=data.edge===true
  const stamp=JSON.stringify(data)
  if(stamp===last){
    const now=Date.now()

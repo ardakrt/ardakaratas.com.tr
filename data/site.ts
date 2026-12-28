@@ -9,17 +9,27 @@ type Content={
   draft?:boolean;theme?:string;lang?:Language;metrics?:boolean
 }
 const source=typeof document!=='undefined' && document.getElementById('site-content')
-export const site:Content|undefined=source?JSON.parse(source.textContent || '{}'):undefined
+function draftFromPanel():Content|undefined{
+  if(typeof window==='undefined'||window.parent===window)return
+  try{
+    const params=new URLSearchParams(location.search)
+    if(params.get('draft')!=='1'||parent.location.origin!==location.origin||!['/admin','/admin/'].includes(parent.location.pathname))return
+    const draft=(window.parent as Window & {studioPreview?:Content}).studioPreview
+    if(draft)return {...draft,draft:true,theme:params.get('theme')==='dark'?'dark':'light',lang:params.get('lang')==='en'?'en':'tr'}
+  }catch{return}
+}
+export const site:Content|undefined=draftFromPanel()||(source?JSON.parse(source.textContent || '{}'):undefined)
 export function record(page:string,kind:string,card=''){
-  if(!site?.metrics||navigator.doNotTrack==='1'||(navigator as any).globalPrivacyControl)return
+  if(site?.draft||page!=='home'||location.origin!=='https://ardakaratas.com.tr'||navigator.doNotTrack==='1'||(navigator as any).globalPrivacyControl)return
   try {
-    const today=new Date(Date.now()+10800000).toISOString().slice(0,10)
-    const key='local-visit'
-    let id=localStorage.getItem(key)
-    if(!id?.startsWith(today)) {
-      id=today+crypto.randomUUID()
-      localStorage.setItem(key,id)
+    if(JSON.parse(localStorage.getItem('ax_optOut')||'false'))return
+    const day=new Date(Date.now()+10800000).toISOString().slice(0,10)
+    const key='home-daily'
+    let info=JSON.parse(localStorage.getItem(key)||'{}')
+    if(info.day!==day){
+      info={day,visitor:crypto.randomUUID().replaceAll('-','')}
+      localStorage.setItem(key,JSON.stringify(info))
     }
-    void fetch('/event',{method:'POST',body:JSON.stringify({page,kind,card,visitor:id}),headers:{'Content-Type':'application/json'},keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{})
+    void fetch('/x/event',{method:'POST',credentials:'omit',body:JSON.stringify({page,kind,card,visitor:info.visitor,source:'other'}),headers:{'Content-Type':'application/json'},keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{})
   } catch {}
 }

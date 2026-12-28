@@ -5,7 +5,45 @@ const failure = status => new Response(null, {status, headers:{'Cache-Control':'
 
 export async function onRequest({request, next}) {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith('/x/')) return next();
+  if (!url.pathname.startsWith('/x/')) {
+    if (request.method !== 'GET' || !['/', '/en/', '/paylasimlar', '/en/paylasimlar/'].includes(url.pathname)) return next();
+    const page = next();
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 1600);
+    try {
+      const config = await fetch(base+'site.json', {redirect:'manual', signal:abort.signal});
+      if (!config.ok) return page;
+      const site = await config.json();
+      if (!site || !site.profile || !site.seo || site.draft) return page;
+      const lang = url.pathname.startsWith('/en/') ? 'en' : 'tr';
+      const archive = url.pathname.includes('paylasimlar');
+      const seo = site.seo[archive ? 'archive' : 'home'];
+      const title = seo.title[lang], description = seo.description[lang];
+      const schema = {'@context':'https://schema.org', '@type':archive?'CollectionPage':'ProfilePage',
+        name:title,description,inLanguage:lang,url:url.origin+url.pathname,
+        [archive?'author':'mainEntity']:{'@type':'Person',name:site.profile.name,email:'mailto:'+site.profile.email,
+          url:url.origin+'/',sameAs:site.socials.map(s=>s.url)}};
+      const safe = obj => JSON.stringify(obj).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
+      const html = await page;
+      if (!html.ok || !html.headers.get('content-type')?.includes('text/html')) return html;
+      const rewriter = new HTMLRewriter()
+        .on('title',{element:e=>{e.setInnerContent(title)}})
+        .on('script[type="application/ld+json"]',{element:e=>{e.remove()}})
+        .on('head',{element:e=>{e.append('<script id="site-content" type="application/json">'+safe(site)+'</script><script type="application/ld+json">'+safe(schema)+'</script>',{html:true})}})
+        .on('meta',{element:e=>{
+          const key=e.getAttribute('property') || e.getAttribute('name') || '';
+          if (key==='author') e.setAttribute('content', site.profile.name);
+          if (['og:title','twitter:title'].includes(key)) e.setAttribute('content',title);
+          if (['description','og:description','twitter:description'].includes(key)) e.setAttribute('content',description);
+          if (['og:image:alt','twitter:image:alt'].includes(key)) e.setAttribute('content',seo.alt[lang]);
+        }});
+      const response=rewriter.transform(html);
+      response.headers.delete('etag');
+      response.headers.set('Cache-Control','no-store');
+      return response;
+    } catch { return page; }
+    finally { clearTimeout(timer); }
+  }
   if (url.pathname === '/x/event' && request.method === 'POST') {
     const origin = 'https://ardakaratas.com.tr';
     if (url.origin !== origin || request.headers.get('Origin') !== origin ||

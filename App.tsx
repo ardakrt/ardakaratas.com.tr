@@ -46,11 +46,11 @@ function useArchive(){
       if(document.hidden||busy)return;
       busy=true;
       try{
-        const response=await fetch(site?.draft?'/admin/archive.json':'/x/archive.json',{signal:controller.signal,cache:'no-cache'});
+        const response=await fetch(site?.draft?'/admin/preview.json':'/x/archive.json',{signal:controller.signal,cache:'no-cache'});
         if(!response.ok)throw Error();
         const next:Archive=await response.json();
-        if(!next.profile?.img?.startsWith('/x/assets/')||!Array.isArray(next.cards))throw Error();
-        next.edge=!site && response.headers.get('X-Archive-Source')==='public-x';
+        if((!next.profile?.img?.startsWith('/x/assets/')&&!(site?.draft&&next.profile?.img?.startsWith('/admin/assets/')))||!Array.isArray(next.cards))throw Error();
+        next.edge=!site?.draft && response.headers.get('X-Archive-Source')==='public-x';
         setFailed(false);
         setArchive(prev=>JSON.stringify(prev)===JSON.stringify(next)?prev:next);
       }catch{if(!controller.signal.aborted)setFailed(true)}
@@ -358,7 +358,7 @@ export default function App(){
             const {id,name,repo}=project;
             const url=localizedUrl(id,project.url,lang);
             const open=id===selected?.id;
-            const preview=localizedPreview(id,lang,{shot:project.preview},project.preview.startsWith('/x/assets/')?{shot:project.preview}:undefined);
+            const preview=localizedPreview(id,lang,{shot:project.preview},(project.preview.startsWith('/x/assets/')||project.preview.startsWith('/admin/assets/'))?{shot:project.preview}:undefined);
             return <li key={id} id={'work-'+id} data-project={id} className={open?"expanded":undefined}
               onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(id);}}
               onFocus={e=>{if(e.target.matches(':focus-visible'))setHover(id);}}

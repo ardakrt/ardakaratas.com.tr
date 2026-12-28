@@ -107,13 +107,23 @@
 }
 
 @media(max-width:500px){
+  .nav-pane{width:calc(100% - 32px);max-width:421px}
+  .site-nav{padding:4px 6px;gap:4px;font-size:clamp(12px,3.5vw,14px)}
+  .site-nav .gn-home{width:44px;height:44px}
+  .gn-home img{width:32px;height:32px}
+  .site-nav .gn-path{flex:1;justify-content:space-evenly}
+  .site-nav .gn-path a{padding-inline:clamp(5px,1.8vw,11px)}
   .site-nav .gn-tools .finder{width:44px;flex:none}
   .site-nav .gn-tools .gn-more,.site-nav .gn-tools .find-trigger{width:44px;height:44px;min-width:44px}
   .site-nav .gn-settings button,.site-nav .gn-path a{min-height:44px}
   .site-nav .gn-tools:before{display:none}
-  .site-nav .gn-path a{padding-inline:7px}
 }
-@media(max-width:360px){
-  .site-nav{gap:2px;padding-inline:3px}
-  .site-nav .gn-path a{padding-inline:3px}
+@media(max-width:365px){
+  .nav-pane{width:calc(100% - 20px)}
+  .site-nav{gap:1px;padding-inline:3px}
+  .site-nav .gn-path a{padding-inline:4px}
+}
+@media(max-width:345px){
+  .nav-pane{width:calc(100% - 12px)}
+  .site-nav .gn-path a{padding-inline:2px}
 }

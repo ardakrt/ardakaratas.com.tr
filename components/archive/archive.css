@@ -236,3 +236,40 @@ dialog::backdrop{background:#030406b8;backdrop-filter:blur(8px)}
   .arrange #platform>.i:first-child{display:none}
 }
 #viewer img:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+
+/* A compact folder and single filter row leave room to browse on a phone. */
+@media(max-width:700px){
+  .intro{display:grid;grid-template-columns:minmax(0,1fr) 34%;align-items:center;gap:0;margin-bottom:13px}
+  .copy{min-width:0;width:100%}
+  .copy h1{font-size:clamp(26px,7.7vw,36px);line-height:1.22}
+  .copy p{margin:7px 0 0;font-size:clamp(14px,3.7vw,16px);line-height:1.5;max-width:17em;text-wrap:pretty}
+  .copy .profile-link{min-height:40px;font-size:14px}
+  .intro .picture{position:relative;inset:auto;margin:0;min-width:0;width:100%;height:auto;aspect-ratio:1}
+  .intro .art{width:132%;height:auto;max-height:none;transform:translateY(-3px)}
+  .tools{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-bottom:12px}
+  .tools .find{margin:0 0 8px;height:46px;border-radius:13px;gap:10px}
+  .tools .find>.i{width:19px;height:19px}
+  .tools .find #clear{width:42px;height:42px}
+  .tools .tabs{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:0;width:100%;margin:0;padding:0;overflow:visible;border-bottom:1px solid var(--border)}
+  .tools .tabs .tab{position:relative;display:inline-flex;align-items:center;justify-content:center;width:auto;flex:0 0 auto;min-height:46px;padding:0 3px;font-size:clamp(12px,3.48vw,15px);border:0;border-radius:0;background:transparent;color:var(--muted);letter-spacing:-.015em}
+  .tools .tabs .tab:first-child{padding-left:0}
+  .tools .tabs .tab:last-child{min-width:44px;padding:0}
+  .tools .tabs .tab:last-child .i{display:block;width:18px;height:18px;margin:0}
+  .tools .tabs .tab:last-child span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .tools .tabs .tab[aria-pressed=true]{color:var(--fg)}
+  .tools .tabs .tab[aria-pressed=true]:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--accent)}
+  .tools .tabs .tab:last-child[aria-pressed=true] .i{fill:var(--accent);color:var(--hot)}
+  .tools .arrange{margin-top:9px;gap:8px;justify-content:space-between}
+  .tools .arrange .view{border-radius:12px;padding:1px}
+  .tools .arrange .view button{border-radius:10px}
+  .tools .arrange .sortBtn,.tools .arrange #platform{font-size:clamp(12px,3.35vw,14px);padding-inline:0}
+  .tools .arrange .menu button{min-height:44px}
+  .grid{gap:12px}
+  .grid:not(.list) .card{padding:16px;border-radius:17px}
+  .grid:not(.list) .blurb{margin:14px 0;font-size:15px;line-height:1.5}
+}
+@media(max-width:360px){
+  .tools .tabs .tab{padding-inline:2px}
+  .tools .arrange{gap:3px}
+  .tools .arrange .sortBtn,.tools .arrange #platform{font-size:11.5px}
+}

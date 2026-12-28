@@ -35,7 +35,16 @@ let saves=new Set([].concat(get('saves',[]))),mode=get('list',false)?1:0,which=0
 const normal=t=>t.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function notify(msg){let t=$('.toast');clearTimeout(timer);t.textContent=msg;t.hidden=false;timer=setTimeout(()=>t.hidden=true,2300)}
 
-$('.tabs').innerHTML=filters.map((f,i)=>'<button class="tab" aria-pressed="false">'+(i===5?icon('save'):'')+f+'</button>').join('');
+$('.tabs').innerHTML=filters.map((f,i)=>'<button class="tab" aria-pressed="false">'+(i===5?icon('save')+'<span>'+f+'</span>':f)+'</button>').join('');
+// Keep keyboard and visual order together when the filters move below search.
+const mobileTools=matchMedia('(max-width:700px)')
+function positionSearch(){
+ const find=$('.find'),tabs=$('.tabs')
+ if(mobileTools.matches)tabs.before(find)
+ else tabs.after(find)
+}
+positionSearch()
+mobileTools.addEventListener('change',positionSearch,{signal})
 function saveButton(a){let ok=saves.has(a.id);return '<button class="save circle" aria-label="'+a.name+' '+(ok?(english?'remove bookmark':'kaydını kaldır'):(english?'save':'kaydet'))+'" aria-pressed="'+ok+'" title="'+(ok?(english?'Remove bookmark':'Kaydı kaldır'):(english?'Save':'Kaydet'))+'">'+icon('save')+'</button>'}
 function logo(a){return '<img class="logo" width="51" height="51" alt="" src="'+a.img+'">'}
 function isRecent(a,now=Date.now()){
@@ -87,10 +96,12 @@ function systemMenu(open){
 }
 function drawSystems(){
  const names={'':'Platform',device:(english?'My device':'Cihazıma uygun'),...platforms}
- platform.innerHTML=icon(os && os!=='device'?os:'devices')+'<span>'+names[os]+'</span>'+icon('down')
+ const label=os==='device'&&mobileTools.matches&&!english?'Cihazım':names[os]
+ platform.innerHTML=icon(os && os!=='device'?os:'devices')+'<span>'+label+'</span>'+icon('down')
  platform.classList.toggle('active',!!os)
  systems.innerHTML=Object.entries(names).map(([key,name])=>'<button class="'+key+'" data-system="'+key+'" aria-pressed="'+(os===key)+'">'+icon(key && key!=='device'?key:'devices')+(key?name:(english?'All platforms':'Tüm platformlar'))+(os===key?icon('check'):'')+'</button>').join('')
 }
+mobileTools.addEventListener('change',drawSystems,{signal})
 platform.onclick=()=>{menu(false);systemMenu(systems.hidden)}
 systems.onclick=e=>{
  const b=e.target.closest('button');if(!b)return

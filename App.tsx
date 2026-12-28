@@ -387,8 +387,14 @@ export default function App(){
       </div>
       {SOCIAL_LINKS.length>0&&<footer>
         <nav aria-label={t.commandSocials}>
-          {SOCIAL_LINKS.map(s=><a href={s.url} key={s.platform} {...newTab}>{s.platform}</a>)}
-          <a href={'mailto:'+PROFILE.email}>{tr?'E-posta':'Email'}</a>
+          {SOCIAL_LINKS.map(s=><a href={s.url} key={s.platform} {...newTab} aria-label={s.platform} title={s.platform}>
+            <span className="social-symbol" aria-hidden="true"><s.icon size={20}/></span>
+            <span className="social-name">{s.platform}</span>
+          </a>)}
+          <a href={'mailto:'+PROFILE.email} aria-label={tr?'E-posta':'Email'} title={tr?'E-posta':'Email'}>
+            <span className="social-symbol" aria-hidden="true"><Mail size={20}/></span>
+            <span className="social-name">{tr?'E-posta':'Email'}</span>
+          </a>
         </nav>
       </footer>}
       <span role="status" className="sr-only">{copied==='mail'?t.copiedEmailToast:copied==='link'?t.copiedLinkToast:''}</span>

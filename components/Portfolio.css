@@ -111,7 +111,7 @@
   .portfolio .intro{text-align:center}
   .portfolio .signature,.portfolio .mail{justify-content:center}
   .portfolio .signature h1{font-size:clamp(32px,9vw,39px)}
-  .portfolio .intro p{margin:8px auto 2px;max-width:22em;font-size:clamp(14px,3.95vw,16px);line-height:1.5;text-wrap:balance}
+  .portfolio .intro p{margin:8px auto 2px;max-width:22em;font-size:clamp(14px,3.95vw,16px);line-height:1.5}
   .portfolio .mail{width:100%;margin:auto;font-size:14px}
   .portfolio .mail button,.portfolio .desk-play button{width:44px;height:44px}
   .portfolio .mail a{display:flex;align-items:center;min-height:44px}
@@ -144,6 +144,7 @@
   .home footer .social-links{width:100%;justify-content:space-evenly}
 }
 @media(max-width:360px){
+  .portfolio .intro p{margin-inline:-6px;letter-spacing:-.016em}
   .portfolio .work{gap:3px 8px}
   .portfolio .latest-heading h2{font-size:18px}
   .portfolio .latest-heading a{font-size:12px}

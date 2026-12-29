@@ -339,7 +339,7 @@ export default function App(){
           <div className="signature">
             <h1>{PROFILE.name}</h1>
           </div>
-          <p>{PROFILE.bio[lang]}</p>
+          <p>{PROFILE.bio[lang].trim().replace(/[\r\n]\s*/g, '\n')}</p>
           <div className="mail">
             <a href={'mailto:'+PROFILE.email}>{PROFILE.email}</a>
             <button onClick={handleCopyEmail} aria-label={t.copyEmail} title={t.copyEmail}>
